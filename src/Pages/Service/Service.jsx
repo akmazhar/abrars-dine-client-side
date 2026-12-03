@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import FoodCard from "../FoodCard/FoodCard";
 
+const API_URL = "https://abrars-dine-server.vercel.app";
+
 const Service = () => {
   const [service, setService] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -17,13 +19,12 @@ const Service = () => {
         setLoading(true);
         setError(false);
 
-        const response = await fetch(
-          "https://restaurant-management-server-three.vercel.app/sixcard",
-          { signal: controller.signal },
-        );
+        const response = await fetch(`${API_URL}/sixcard`, {
+          signal: controller.signal,
+        });
 
         if (!response.ok) {
-          throw new Error("Failed to fetch food items");
+          throw new Error(`Failed to fetch food items: ${response.status}`);
         }
 
         const data = await response.json();
@@ -32,7 +33,9 @@ const Service = () => {
           throw new Error("Invalid food data received");
         }
 
-        setService(data);
+        if (!controller.signal.aborted) {
+          setService(data);
+        }
       } catch (err) {
         if (err.name !== "AbortError") {
           console.error("Food fetching error:", err);
@@ -57,13 +60,9 @@ const Service = () => {
 
       <div className="px-2 pb-2 pt-5">
         <div className="h-6 w-3/4 animate-pulse rounded-lg bg-[#E5E9E1]" />
-
         <div className="mt-4 h-3 w-1/2 animate-pulse rounded bg-[#E5E9E1]" />
-
         <div className="mt-5 h-4 w-full animate-pulse rounded bg-[#E5E9E1]" />
-
         <div className="mt-3 h-4 w-2/3 animate-pulse rounded bg-[#E5E9E1]" />
-
         <div className="mt-7 h-12 w-full animate-pulse rounded-2xl bg-[#E5E9E1]" />
       </div>
     </div>
@@ -71,11 +70,9 @@ const Service = () => {
 
   return (
     <section className="overflow-hidden bg-[#F5F1E8] py-16 sm:py-20 lg:py-24">
-      {/* Featured Food Collection */}
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         {/* Section Heading */}
         <div className="mx-auto mb-14 max-w-3xl text-center">
-          {/* Eyebrow */}
           <div className="mb-5 flex items-center justify-center gap-3">
             <span className="h-[2px] w-10 bg-[#B58A42]" />
 
@@ -86,7 +83,6 @@ const Service = () => {
             <span className="h-[2px] w-10 bg-[#B58A42]" />
           </div>
 
-          {/* Main Heading */}
           <h2 className="font-serif text-3xl font-bold leading-tight text-[#24382E] sm:text-4xl md:text-5xl lg:text-6xl">
             Choose Your
             <span className="mt-2 block text-[#174C3A]">
@@ -94,14 +90,12 @@ const Service = () => {
             </span>
           </h2>
 
-          {/* Description */}
           <p className="mx-auto mt-6 max-w-2xl text-sm font-medium leading-7 text-[#68766C] sm:text-base sm:leading-8">
             Explore an exceptional collection of delicious dishes, thoughtfully
             prepared with fresh ingredients, authentic flavours and a passion
             for unforgettable dining.
           </p>
 
-          {/* Decorative Divider */}
           <div className="mx-auto mt-7 flex items-center justify-center gap-2">
             <span className="h-1 w-1 rounded-full bg-[#B58A42]" />
             <span className="h-[2px] w-16 bg-[#B58A42]" />
@@ -241,8 +235,11 @@ const Service = () => {
         {/* Food Cards */}
         {!loading && !error && service.length > 0 && (
           <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3 xl:gap-8">
-            {service.map((item) => (
-              <FoodCard key={item._id} service={item} />
+            {service.map((item, index) => (
+              <FoodCard
+                key={item?._id || `featured-food-${index}`}
+                service={item}
+              />
             ))}
           </div>
         )}
@@ -251,7 +248,7 @@ const Service = () => {
         {!loading && !error && (
           <div className="mt-14 flex justify-center">
             <Link
-              to="/AllFood"
+              to="/allFood"
               className="group inline-flex items-center justify-center gap-4 rounded-full bg-gradient-to-r from-[#174C3A] to-[#216448] px-9 py-4 text-xs font-extrabold uppercase tracking-[0.16em] text-white shadow-[0_8px_25px_rgba(23,76,58,0.2)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_14px_35px_rgba(23,76,58,0.3)] active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-[#D4A853] focus:ring-offset-2 sm:px-12 sm:py-5"
             >
               <span>Explore All Foods</span>
@@ -267,7 +264,6 @@ const Service = () => {
       {/* Premium Restaurant Video Section */}
       <div className="mx-auto mt-24 max-w-7xl px-5 sm:px-8">
         <div className="group relative overflow-hidden rounded-[28px] bg-[#174C3A] shadow-[0_20px_60px_rgba(23,76,58,0.15)] sm:rounded-[36px]">
-          {/* Video */}
           <video
             autoPlay
             muted
@@ -311,7 +307,7 @@ const Service = () => {
               </p>
 
               <Link
-                to="/AllFood"
+                to="/allFood"
                 className="group/button mt-8 inline-flex items-center gap-4 rounded-full bg-[#F5F1E8] px-8 py-4 text-xs font-extrabold uppercase tracking-[0.13em] text-[#174C3A] shadow-xl transition-all duration-300 hover:-translate-y-1 hover:bg-[#D4A853] hover:text-[#24382E] hover:shadow-2xl active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[#174C3A]"
               >
                 Discover Our Menu

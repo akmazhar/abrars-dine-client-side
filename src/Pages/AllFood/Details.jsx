@@ -1,13 +1,11 @@
 import { useEffect, useState } from "react";
-import { Helmet } from "react-helmet";
+import { Helmet } from "react-helmet-async";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import Swal from "sweetalert2";
 import {
   FiArrowLeft,
   FiArrowRight,
   FiCheckCircle,
   FiGlobe,
-  FiMapPin,
   FiPackage,
   FiShoppingBag,
   FiTag,
@@ -17,7 +15,7 @@ import {
 } from "react-icons/fi";
 import "./Details.css";
 
-const API_URL = "https://restaurant-management-server-three.vercel.app";
+const API_URL = "https://abrars-dine-server.vercel.app";
 
 const Details = () => {
   const { id } = useParams();
@@ -26,7 +24,6 @@ const Details = () => {
   const [food, setFood] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [ordering, setOrdering] = useState(false);
   const [imageError, setImageError] = useState(false);
 
   // Fetch Food Details
@@ -40,7 +37,7 @@ const Details = () => {
         setFood(null);
         setImageError(false);
 
-        const response = await fetch(`${API_URL}/dish/${id}`, {
+        const response = await fetch(`${API_URL}/allfood/${id}`, {
           signal: controller.signal,
         });
 
@@ -54,7 +51,7 @@ const Details = () => {
 
         const data = await response.json();
 
-        if (!data || (!data._id && !data.name)) {
+        if (!data || !data._id) {
           throw new Error("Food item not found.");
         }
 
@@ -70,70 +67,21 @@ const Details = () => {
       }
     };
 
-    fetchFood();
+    if (id) {
+      fetchFood();
+    } else {
+      setError("Invalid food item ID.");
+      setLoading(false);
+    }
 
     return () => controller.abort();
   }, [id]);
 
-  // Handle Order
-  const myOrderHandle = async () => {
-    if (!food || ordering) return;
+  // Navigate to Food Purchase Page
+  const handlePurchase = () => {
+    if (!food?._id) return;
 
-    try {
-      setOrdering(true);
-
-      const oneCart = {
-        image: food.image,
-        name: food.name,
-        category: food.category,
-        chef: food.chef,
-        price: food.price,
-        quantity: food.quantity,
-        origin: food.origin,
-        description: food.description,
-      };
-
-      const response = await fetch(`${API_URL}/myOrder`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(oneCart),
-      });
-
-      if (!response.ok) {
-        throw new Error("Your order could not be processed.");
-      }
-
-      const data = await response.json();
-
-      if (data.insertedId) {
-        await Swal.fire({
-          title: "Order Confirmed!",
-          text: `${food.name} has been successfully added to your order.`,
-          icon: "success",
-          confirmButtonText: "View My Orders",
-          confirmButtonColor: "#174C3A",
-          background: "#F5F1E8",
-          color: "#24382E",
-        });
-
-        navigate("/myOrder");
-      } else {
-        throw new Error(data.message || "Unable to confirm your order.");
-      }
-    } catch (err) {
-      Swal.fire({
-        title: "Order Unsuccessful",
-        text: err.message || "Please try again later.",
-        icon: "error",
-        confirmButtonColor: "#174C3A",
-        background: "#F5F1E8",
-        color: "#24382E",
-      });
-    } finally {
-      setOrdering(false);
-    }
+    navigate(`/foodPurchase/${food._id}`);
   };
 
   // Loading State
@@ -188,6 +136,12 @@ const Details = () => {
     food.quantity !== null &&
     food.quantity !== "";
 
+  const availableQuantity = Number(food.quantity);
+  const isOutOfStock =
+    hasQuantity && Number.isFinite(availableQuantity) && availableQuantity <= 0;
+
+  const formattedPrice = Number(food.price || 0).toLocaleString("en-BD");
+
   return (
     <>
       <Helmet>
@@ -208,13 +162,9 @@ const Details = () => {
           {/* BREADCRUMB */}
           <nav className="details-breadcrumb" aria-label="Breadcrumb">
             <Link to="/">Home</Link>
-
             <span>/</span>
-
             <Link to="/AllFood">Our Menu</Link>
-
             <span>/</span>
-
             <span className="breadcrumb-current">{food.name}</span>
           </nav>
 
@@ -244,13 +194,11 @@ const Details = () => {
 
               <div className="details-image-overlay"></div>
 
-              {/* TOP BADGE */}
               <div className="details-image-badge">
                 <span className="badge-dot"></span>
                 Signature Selection
               </div>
 
-              {/* IMAGE CONTENT */}
               <div className="details-image-content">
                 <span className="image-caption">A TASTE WORTH REMEMBERING</span>
 
@@ -261,19 +209,16 @@ const Details = () => {
                 <p>Crafted with passion. Served with excellence.</p>
               </div>
 
-              {/* IMAGE CORNER DECORATION */}
               <div className="image-corner-decoration"></div>
             </div>
 
             {/* RIGHT: FOOD INFORMATION */}
             <div className="details-information">
-              {/* SECTION LABEL */}
               <div className="details-section-label">
                 <span></span>
                 DISCOVER THE EXPERIENCE
               </div>
 
-              {/* FOOD TITLE */}
               <div className="details-title-area">
                 <span className="details-category">
                   <FiTag />
@@ -336,8 +281,8 @@ const Details = () => {
                   <span className="price-caption">EXPERIENCE THIS DELIGHT</span>
 
                   <div className="details-price">
-                    <span className="currency-symbol">$</span>
-                    {food.price}
+                    <span className="currency-symbol">৳</span>
+                    {formattedPrice}
                     <small>/ Item</small>
                   </div>
                 </div>
@@ -348,27 +293,26 @@ const Details = () => {
                 </div>
               </div>
 
-              {/* ORDER BUTTON */}
+              {/* STOCK STATUS */}
+              {isOutOfStock && (
+                <p className="mb-4 font-semibold text-red-600">
+                  Currently Out of Stock
+                </p>
+              )}
+
+              {/* PURCHASE BUTTON */}
               <button
                 type="button"
-                onClick={myOrderHandle}
-                disabled={ordering}
-                className="details-order-button"
+                onClick={handlePurchase}
+                disabled={isOutOfStock}
+                className="details-order-button disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {ordering ? (
-                  <>
-                    <span className="details-button-spinner"></span>
-                    Processing Your Order...
-                  </>
-                ) : (
-                  <>
-                    <FiShoppingBag />
-                    Order This Delight
-                    <span className="order-arrow">
-                      <FiArrowRight />
-                    </span>
-                  </>
-                )}
+                <FiShoppingBag />
+                {isOutOfStock ? "Out of Stock" : "Purchase This Delight"}
+
+                <span className="order-arrow">
+                  <FiArrowRight />
+                </span>
               </button>
 
               {/* TRUST MESSAGE */}
@@ -391,9 +335,7 @@ const Details = () => {
           {/* BOTTOM MESSAGE */}
           <div className="details-bottom-message">
             <span></span>
-
             <p>Every dish tells a story. Every bite creates a memory.</p>
-
             <span></span>
           </div>
         </div>

@@ -1,3 +1,87 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* =================================
+   Abrar's Dine - SweetAlert Toast
+================================= */
+
+.colored-toast {
+  padding: 18px 20px !important;
+  border: 1px solid #b58a42 !important;
+  border-radius: 16px !important;
+  background: linear-gradient(
+    135deg,
+    #10392c 0%,
+    #174c3a 60%,
+    #216448 100%
+  ) !important;
+  box-shadow: 0 12px 35px rgba(16, 57, 44, 0.25) !important;
+  backdrop-filter: blur(12px);
+}
+
+/* Toast Title */
+.colored-toast .swal2-title {
+  color: #f1d69a !important;
+  font-family: Georgia, serif !important;
+  font-size: 16px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.3px;
+  line-height: 1.5 !important;
+}
+
+/* Toast Description */
+.colored-toast .swal2-html-container {
+  color: #f5f1e8 !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 1.7 !important;
+}
+
+/* Success Icon */
+.colored-toast .swal2-icon.swal2-success {
+  border-color: #d6b56d !important;
+  color: #d6b56d !important;
+}
+
+.colored-toast .swal2-icon.swal2-success [class^="swal2-success-line"] {
+  background-color: #d6b56d !important;
+}
+
+.colored-toast .swal2-icon.swal2-success .swal2-success-ring {
+  border-color: #d6b56d !important;
+}
+
+/* Timer Progress */
+.colored-toast .swal2-timer-progress-bar {
+  background: linear-gradient(90deg, #b58a42, #f1d69a) !important;
+  height: 4px !important;
+}
+
+/* Close Button */
+.colored-toast .swal2-close {
+  color: #f1d69a !important;
+  transition: all 0.3s ease;
+}
+
+.colored-toast .swal2-close:hover {
+  color: #ffffff !important;
+  transform: rotate(90deg);
+}
+
+/* Mobile Responsive */
+@media (max-width: 640px) {
+  .colored-toast {
+    width: calc(100% - 24px) !important;
+    padding: 15px !important;
+    margin: 12px !important;
+  }
+
+  .colored-toast .swal2-title {
+    font-size: 14px !important;
+  }
+
+  .colored-toast .swal2-html-container {
+    font-size: 12px !important;
+  }
+}

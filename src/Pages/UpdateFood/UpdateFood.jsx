@@ -1,14 +1,19 @@
 import { useState } from "react";
-import { Helmet } from "react-helmet";
+import { Helmet } from "react-helmet-async";
 import { useLoaderData, useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
+import {
+  FiArrowRight,
+  FiCheckCircle,
+  FiImage,
+  FiMapPin,
+  FiTag,
+  FiUser,
+  FiRefreshCw,
+} from "react-icons/fi";
 import "./UpdateFood.css";
 
-// Local development API
-//const API_URL = "http://localhost:5000";
-
-// Live backend ব্যবহার করতে চাইলে:
-const API_URL = "https://abrars-dine-server.onrender.com";
+const API_URL = "https://abrars-dine-server.vercel.app";
 
 const UpdateFood = () => {
   const dish = useLoaderData();
@@ -17,6 +22,7 @@ const UpdateFood = () => {
   const { _id, name, category, origin, price, image } = dish || {};
 
   const [imageUrl, setImageUrl] = useState(image || "");
+  const [imageError, setImageError] = useState(false);
   const [updating, setUpdating] = useState(false);
 
   const escapeHtml = (value = "") =>
@@ -31,6 +37,12 @@ const UpdateFood = () => {
           "'": "&#039;",
         })[char],
     );
+
+  const inputClass =
+    "w-full rounded-xl border border-[#D9E4D9] bg-[#FAFCF9] px-4 py-3.5 text-sm font-medium text-[#24382E] outline-none transition-all duration-300 placeholder:text-[#A6B2A8] hover:border-[#B58A42] focus:border-[#174C3A] focus:bg-white focus:ring-4 focus:ring-[#174C3A]/10";
+
+  const labelClass =
+    "mb-2.5 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#40594A]";
 
   const handleUpdateFood = async (event) => {
     event.preventDefault();
@@ -87,13 +99,16 @@ const UpdateFood = () => {
     try {
       setUpdating(true);
 
-      const response = await fetch(`${API_URL}/updateFood/${_id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
+      const response = await fetch(
+        `${API_URL}/updateFood/${encodeURIComponent(_id)}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(updatedFood),
         },
-        body: JSON.stringify(updatedFood),
-      });
+      );
 
       const result = await response.json();
 
@@ -108,8 +123,8 @@ const UpdateFood = () => {
         const safePrice = Number(updatedFood.price).toLocaleString("en-BD");
 
         const alertResult = await Swal.fire({
-          width: 460,
-          padding: "30px 25px 25px",
+          width: 470,
+          padding: "28px 24px",
           background: "#FFFEFA",
           color: "#24382E",
           html: `
@@ -136,6 +151,7 @@ const UpdateFood = () => {
               </p>
 
               <div class="premium-food-summary">
+
                 <div class="premium-food-summary-row">
                   <span>Food Name</span>
                   <strong>${safeName}</strong>
@@ -153,8 +169,9 @@ const UpdateFood = () => {
 
                 <div class="premium-food-summary-row">
                   <span>Price</span>
-                  <strong>$${safePrice}</strong>
+                  <strong>৳ ${safePrice}</strong>
                 </div>
+
               </div>
 
               <p class="premium-alert-footer">
@@ -179,7 +196,6 @@ const UpdateFood = () => {
           reverseButtons: true,
         });
 
-        // Navigation must remain inside the success condition.
         if (alertResult.isConfirmed) {
           navigate("/", { replace: true });
         } else if (alertResult.dismiss === Swal.DismissReason.cancel) {
@@ -213,9 +229,6 @@ const UpdateFood = () => {
     }
   };
 
-  const inputClass =
-    "w-full rounded-xl border border-[#D9D3C5] bg-[#FCFBF8] px-4 py-3.5 text-sm font-medium text-[#24382E] outline-none transition-all duration-300 placeholder:text-[#A6ADA6] hover:border-[#B58A42]/60 focus:border-[#174C3A] focus:bg-white focus:ring-4 focus:ring-[#174C3A]/10";
-
   return (
     <>
       <Helmet>
@@ -226,9 +239,9 @@ const UpdateFood = () => {
         />
       </Helmet>
 
-      <main className="min-h-screen bg-[#F5F1E8] pb-16">
+      <main className="min-h-screen bg-gradient-to-br from-[#F5F1E8] via-[#F8FAF5] to-[#E7F0E9] pb-16">
         {/* HERO SECTION */}
-        <section className="relative min-h-[300px] overflow-hidden bg-[#10392C] sm:min-h-[350px]">
+        <section className="relative min-h-[330px] overflow-hidden bg-[#10392C] sm:min-h-[380px]">
           <video
             autoPlay
             muted
@@ -238,61 +251,74 @@ const UpdateFood = () => {
             className="absolute inset-0 h-full w-full object-cover opacity-35"
           >
             <source src="/2.mp4" type="video/mp4" />
-            Your browser does not support the video tag.
           </video>
 
-          <div className="absolute inset-0 bg-gradient-to-r from-[#10392C]/95 via-[#10392C]/85 to-[#10392C]/65" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#10392C]/95 via-[#10392C]/85 to-[#174C3A]/65" />
 
-          <div className="relative mx-auto flex min-h-[300px] max-w-7xl items-center px-5 py-14 sm:min-h-[350px] sm:px-8 lg:px-12">
+          <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full border-[35px] border-white/[0.04]" />
+          <div className="absolute bottom-0 right-20 h-48 w-48 rounded-full bg-[#B58A42]/10 blur-3xl" />
+
+          <div className="relative mx-auto flex min-h-[330px] max-w-7xl items-center px-5 py-14 sm:min-h-[380px] sm:px-8 lg:px-12">
             <div className="max-w-2xl">
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#D8B56D]/40 bg-white/10 px-4 py-2 backdrop-blur-md">
-                <span className="h-2 w-2 rounded-full bg-[#E8C77D]" />
-                <span className="text-[9px] font-extrabold uppercase tracking-[0.25em] text-[#E8C77D] sm:text-[10px]">
+              <div className="mb-6 inline-flex items-center gap-3 rounded-full border border-[#D8B56D]/40 bg-white/10 px-4 py-2.5 backdrop-blur-md">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="absolute h-full w-full animate-ping rounded-full bg-[#E8C77D] opacity-50" />
+                  <span className="relative h-2.5 w-2.5 rounded-full bg-[#E8C77D]" />
+                </span>
+
+                <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#E8C77D] sm:text-xs">
                   Abrar's Dine Management
                 </span>
               </div>
 
               <h1 className="font-serif text-4xl font-bold leading-tight text-[#F5F1E8] sm:text-5xl md:text-6xl">
                 Refine Your
-                <span className="block italic text-[#D8B56D]">
+                <span className="mt-1 block bg-gradient-to-r from-[#F1D69A] via-[#D4A853] to-[#F8E5B5] bg-clip-text italic text-transparent">
                   Culinary Creation
                 </span>
               </h1>
 
-              <div className="my-5 flex items-center gap-2">
-                <span className="h-[2px] w-12 bg-[#B58A42]" />
-                <span className="h-2 w-2 rotate-45 bg-[#B58A42]" />
+              <div className="my-6 flex items-center gap-2">
+                <span className="h-[2px] w-14 bg-[#B58A42]" />
+                <span className="h-2 w-2 rotate-45 bg-[#E8C77D]" />
+                <span className="h-[2px] w-8 bg-[#B58A42]/50" />
               </div>
 
-              <p className="max-w-lg text-sm leading-7 text-white/75 sm:text-base">
-                Keep your food collection up to date. Refine the details, update
-                the presentation, and maintain your culinary standards.
+              <p className="max-w-lg text-sm leading-7 text-white/75 sm:text-base sm:leading-8">
+                Update your food collection with care. Refine the details,
+                enhance the presentation, and maintain your culinary standards.
               </p>
             </div>
           </div>
         </section>
 
         {/* UPDATE FORM */}
-        <section className="mx-auto -mt-8 max-w-5xl px-4 sm:px-8">
-          <div className="relative z-10 overflow-hidden rounded-[25px] border border-[#B58A42]/25 bg-white shadow-[0_20px_65px_rgba(36,56,46,0.10)] sm:rounded-[30px]">
+        <section className="mx-auto -mt-9 max-w-5xl px-4 sm:px-8">
+          <div className="relative z-10 overflow-hidden rounded-[26px] border border-[#B58A42]/25 bg-white shadow-[0_25px_70px_rgba(36,56,46,0.12)] sm:rounded-[32px]">
             {/* FORM HEADER */}
-            <div className="border-b border-[#B58A42]/20 bg-gradient-to-r from-[#FCFBF8] to-[#F5F1E8] px-5 py-7 sm:px-9 sm:py-9">
-              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div className="relative overflow-hidden border-b border-[#B58A42]/20 bg-gradient-to-r from-[#F9F7F0] via-[#FFFFFF] to-[#EAF3EC] px-5 py-7 sm:px-9 sm:py-9">
+              <div className="absolute -right-8 -top-14 h-40 w-40 rounded-full bg-[#B58A42]/10 blur-2xl" />
+
+              <div className="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
                 <div>
-                  <p className="mb-2 text-[9px] font-extrabold uppercase tracking-[0.23em] text-[#A18A60]">
-                    Food Information
-                  </p>
+                  <div className="mb-3 flex items-center gap-2">
+                    <span className="h-1.5 w-7 rounded-full bg-[#B58A42]" />
+
+                    <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#A18A60] sm:text-xs">
+                      Food Information
+                    </p>
+                  </div>
 
                   <h2 className="font-serif text-2xl font-bold text-[#24382E] sm:text-3xl">
                     Update Food Details
                   </h2>
 
-                  <p className="mt-2 text-xs leading-6 text-[#829087] sm:text-sm">
+                  <p className="mt-3 text-sm leading-6 text-[#829087]">
                     Edit the information below to update your food item.
                   </p>
                 </div>
 
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#B58A42]/25 bg-white text-2xl shadow-sm">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-[#B58A42]/25 bg-white text-3xl shadow-lg shadow-[#B58A42]/10">
                   🍽️
                 </div>
               </div>
@@ -303,12 +329,11 @@ const UpdateFood = () => {
               onSubmit={handleUpdateFood}
               className="space-y-7 p-5 sm:p-9 lg:p-10"
             >
+              {/* NAME & CATEGORY */}
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <div>
-                  <label
-                    htmlFor="food-name"
-                    className="mb-2.5 block text-xs font-bold uppercase tracking-wider text-[#526358]"
-                  >
+                  <label htmlFor="food-name" className={labelClass}>
+                    <FiTag className="text-[#B58A42]" />
                     Food Name
                   </label>
 
@@ -324,10 +349,8 @@ const UpdateFood = () => {
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="food-category"
-                    className="mb-2.5 block text-xs font-bold uppercase tracking-wider text-[#526358]"
-                  >
+                  <label htmlFor="food-category" className={labelClass}>
+                    <FiTag className="text-[#B58A42]" />
                     Food Category
                   </label>
 
@@ -343,18 +366,19 @@ const UpdateFood = () => {
                 </div>
               </div>
 
+              {/* PRICE & ORIGIN */}
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <div>
-                  <label
-                    htmlFor="food-price"
-                    className="mb-2.5 block text-xs font-bold uppercase tracking-wider text-[#526358]"
-                  >
-                    Price ($)
+                  <label htmlFor="food-price" className={labelClass}>
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#FFF1D6] font-serif text-sm font-bold text-[#A87925]">
+                      ৳
+                    </span>
+                    Price (BDT)
                   </label>
 
                   <div className="relative">
-                    <span className="absolute left-4 top-1/2 -translate-y-1/2 font-serif text-lg font-bold text-[#A18A60]">
-                      $
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-[#A18A60]">
+                      ৳
                     </span>
 
                     <input
@@ -365,17 +389,15 @@ const UpdateFood = () => {
                       step="0.01"
                       defaultValue={price}
                       placeholder="Enter food price"
-                      className={`${inputClass} pl-9`}
+                      className={`${inputClass} pl-10`}
                       required
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="food-origin"
-                    className="mb-2.5 block text-xs font-bold uppercase tracking-wider text-[#526358]"
-                  >
+                  <label htmlFor="food-origin" className={labelClass}>
+                    <FiMapPin className="text-[#B58A42]" />
                     Food Origin
                   </label>
 
@@ -393,10 +415,8 @@ const UpdateFood = () => {
 
               {/* IMAGE URL */}
               <div>
-                <label
-                  htmlFor="food-image"
-                  className="mb-2.5 block text-xs font-bold uppercase tracking-wider text-[#526358]"
-                >
+                <label htmlFor="food-image" className={labelClass}>
+                  <FiImage className="text-[#B58A42]" />
                   Food Image URL
                 </label>
 
@@ -407,81 +427,106 @@ const UpdateFood = () => {
                   defaultValue={image}
                   placeholder="https://example.com/food-image.jpg"
                   className={inputClass}
-                  onChange={(event) => setImageUrl(event.target.value)}
+                  onChange={(event) => {
+                    setImageUrl(event.target.value.trim());
+                    setImageError(false);
+                  }}
                   required
                 />
 
-                <p className="mt-2 text-[10px] leading-5 text-[#829087]">
+                <p className="mt-2 text-xs leading-5 text-[#829087]">
                   Provide a valid, publicly accessible image URL.
                 </p>
               </div>
 
               {/* IMAGE PREVIEW */}
               {imageUrl && (
-                <div className="overflow-hidden rounded-2xl border border-[#B58A42]/25 bg-[#F5F1E8] p-3 sm:p-4">
-                  <div className="mb-3 flex items-center justify-between gap-3">
-                    <p className="text-[9px] font-extrabold uppercase tracking-widest text-[#A18A60]">
-                      Image Preview
-                    </p>
+                <div className="overflow-hidden rounded-2xl border border-[#B58A42]/25 bg-gradient-to-br from-[#F5F1E8] to-[#EAF3EC] p-4 sm:p-5">
+                  <div className="mb-4 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-extrabold uppercase tracking-wider text-[#40594A]">
+                        Image Preview
+                      </p>
 
-                    <span className="rounded-full bg-[#174C3A]/10 px-3 py-1 text-[9px] font-bold text-[#174C3A]">
+                      <p className="mt-1 text-xs text-[#829087]">
+                        Review your updated food image
+                      </p>
+                    </div>
+
+                    <span className="rounded-full border border-[#174C3A]/10 bg-white px-3 py-1.5 text-[10px] font-bold text-[#174C3A]">
                       Preview
                     </span>
                   </div>
 
-                  <img
-                    src={imageUrl}
-                    alt="Food preview"
-                    className="h-48 w-full rounded-xl object-cover sm:h-64"
-                    onError={(event) => {
-                      event.currentTarget.style.display = "none";
-                    }}
-                    onLoad={(event) => {
-                      event.currentTarget.style.display = "block";
-                    }}
-                  />
+                  {imageError ? (
+                    <div className="flex min-h-48 flex-col items-center justify-center rounded-xl border border-dashed border-red-300 bg-white/70 px-4 text-center">
+                      <FiImage className="text-3xl text-red-400" />
+
+                      <p className="mt-3 text-sm font-bold text-red-600">
+                        Image could not be loaded
+                      </p>
+
+                      <p className="mt-1 text-xs text-[#829087]">
+                        Please check the image URL.
+                      </p>
+                    </div>
+                  ) : (
+                    <img
+                      src={imageUrl}
+                      alt="Food preview"
+                      className="h-52 w-full rounded-xl object-cover shadow-md sm:h-72"
+                      onError={() => setImageError(true)}
+                    />
+                  )}
                 </div>
               )}
 
+              {/* FORM FOOTER */}
               <div className="h-px bg-gradient-to-r from-transparent via-[#B58A42]/40 to-transparent" />
 
-              {/* SUBMIT BUTTON */}
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-[10px] leading-5 text-[#829087] sm:max-w-xs">
-                  Please review all information carefully before submitting your
-                  changes.
-                </p>
+              <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-start gap-3">
+                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EAF3EC] text-[#174C3A]">
+                    <FiCheckCircle />
+                  </span>
+
+                  <p className="max-w-xs text-xs leading-6 text-[#829087]">
+                    Review all information carefully before submitting your
+                    changes.
+                  </p>
+                </div>
 
                 <button
                   type="submit"
                   disabled={updating}
-                  className="flex w-full items-center justify-center gap-3 rounded-full bg-gradient-to-r from-[#174C3A] to-[#216448] px-8 py-4 text-[10px] font-extrabold uppercase tracking-[0.2em] text-white shadow-[0_10px_25px_rgba(23,76,58,0.18)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_15px_35px_rgba(23,76,58,0.25)] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:min-w-[220px]"
+                  className="group flex w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-[#174C3A] via-[#1D6047] to-[#216448] px-8 py-4 text-xs font-extrabold uppercase tracking-[0.13em] text-white shadow-lg shadow-[#174C3A]/20 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#174C3A]/30 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:min-w-[230px]"
                 >
                   {updating ? (
                     <>
-                      <span className="loading loading-spinner loading-sm" />
+                      <FiRefreshCw className="animate-spin text-base" />
                       Updating...
                     </>
                   ) : (
                     <>
                       Update Food Details
-                      <span className="text-lg">→</span>
+                      <FiArrowRight className="text-base transition-transform duration-300 group-hover:translate-x-1" />
                     </>
                   )}
                 </button>
               </div>
             </form>
 
-            <div className="h-1 bg-gradient-to-r from-[#174C3A] via-[#B58A42] to-[#174C3A]" />
+            {/* BOTTOM COLOR STRIP */}
+            <div className="h-1.5 bg-gradient-to-r from-[#174C3A] via-[#B58A42] to-[#174C3A]" />
           </div>
 
           {/* FOOTER */}
-          <div className="mt-8 text-center">
-            <p className="font-serif text-lg italic text-[#947039]">
+          <div className="mt-9 text-center">
+            <p className="font-serif text-lg italic text-[#947039] sm:text-xl">
               "Excellence is in every detail."
             </p>
 
-            <p className="mt-2 text-[9px] font-bold uppercase tracking-[0.25em] text-[#829087]">
+            <p className="mt-3 text-[10px] font-bold uppercase tracking-[0.22em] text-[#829087]">
               The Abrar's Dine Experience
             </p>
           </div>

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 
-const API_URL = "https://abrars-dine-server.onrender.com";
+const API_URL = "https://abrars-dine-server.vercel.app";
 
 const Foods = ({ foods }) => {
   const navigate = useNavigate();
@@ -10,6 +10,7 @@ const Foods = ({ foods }) => {
   const [fetchedFoods, setFetchedFoods] = useState([]);
   const [loading, setLoading] = useState(!Array.isArray(foods));
   const [error, setError] = useState("");
+  const [imageErrors, setImageErrors] = useState({});
 
   // Support both AllFood.jsx props and standalone usage
   const isControlled = Array.isArray(foods);
@@ -19,6 +20,7 @@ const Foods = ({ foods }) => {
   useEffect(() => {
     if (isControlled) {
       setLoading(false);
+      setError("");
       return;
     }
 
@@ -29,7 +31,7 @@ const Foods = ({ foods }) => {
         setLoading(true);
         setError("");
 
-        const response = await fetch(`${API_URL}/dish`, {
+        const response = await fetch(`${API_URL}/allfood`, {
           signal: controller.signal,
         });
 
@@ -108,6 +110,7 @@ const Foods = ({ foods }) => {
         <p className="mt-3 text-sm text-[#829087]">{error}</p>
 
         <button
+          type="button"
           onClick={() => window.location.reload()}
           className="mt-6 rounded-full bg-[#174C3A] px-7 py-3 text-xs font-bold uppercase tracking-widest text-white transition hover:bg-[#216448]"
         >
@@ -137,21 +140,52 @@ const Foods = ({ foods }) => {
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-7 xl:grid-cols-3 xl:gap-8">
       {data.map((food, index) => {
-        const foodId = food._id || food.id || food.name;
+        const foodId = food._id || food.id || `${food.name}-${index}`;
+
+        const quantity = Number(food.quantity);
+        const hasQuantity =
+          food.quantity !== undefined &&
+          food.quantity !== null &&
+          food.quantity !== "";
+
+        const isOutOfStock =
+          hasQuantity && Number.isFinite(quantity) && quantity <= 0;
+
+        const formattedPrice =
+          food.price !== undefined && food.price !== null && food.price !== ""
+            ? Number(food.price).toLocaleString("en-BD")
+            : "N/A";
 
         return (
           <article
-            key={foodId || index}
+            key={foodId}
             className="group relative flex h-full flex-col overflow-hidden rounded-[25px] border border-[#B58A42]/20 bg-white shadow-[0_10px_35px_rgba(36,56,46,0.06)] transition-all duration-500 hover:-translate-y-2 hover:border-[#B58A42]/50 hover:shadow-[0_22px_55px_rgba(36,56,46,0.13)]"
           >
             {/* FOOD IMAGE */}
             <div className="relative h-[235px] overflow-hidden bg-[#EEE9DD] sm:h-[250px]">
-              <img
-                src={food.image}
-                alt={food.name || "Delicious food"}
-                loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-              />
+              {!imageErrors[foodId] && food.image ? (
+                <img
+                  src={food.image}
+                  alt={food.name || "Delicious food"}
+                  loading="lazy"
+                  onError={() =>
+                    setImageErrors((prev) => ({
+                      ...prev,
+                      [foodId]: true,
+                    }))
+                  }
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center bg-[#F5F1E8]">
+                  <div className="text-center">
+                    <span className="text-5xl">🍽️</span>
+                    <p className="mt-3 text-xs font-semibold uppercase tracking-widest text-[#829087]">
+                      Image Unavailable
+                    </p>
+                  </div>
+                </div>
+              )}
 
               {/* Image Overlay */}
               <div className="absolute inset-0 bg-gradient-to-t from-[#142D22]/65 via-transparent to-black/10 opacity-70 transition-opacity duration-500 group-hover:opacity-90" />
@@ -175,7 +209,7 @@ const Foods = ({ foods }) => {
               {/* Price Badge */}
               <div className="absolute bottom-4 right-4 rounded-full border border-[#E8C77D]/50 bg-[#174C3A]/95 px-4 py-2 shadow-lg backdrop-blur-md">
                 <span className="font-serif text-lg font-bold text-[#E8C77D]">
-                  ${food.price ?? "N/A"}
+                  ৳{formattedPrice}
                 </span>
               </div>
             </div>
@@ -185,7 +219,7 @@ const Foods = ({ foods }) => {
               {/* Food Name */}
               <div className="min-h-[55px]">
                 <h2 className="font-serif text-xl font-bold leading-snug tracking-tight text-[#24382E] transition-colors duration-300 group-hover:text-[#174C3A] sm:text-2xl">
-                  {food.name}
+                  {food.name || "Untitled Dish"}
                 </h2>
               </div>
 
@@ -278,9 +312,12 @@ const Foods = ({ foods }) => {
               <button
                 type="button"
                 onClick={() => myOrderHandle(food)}
-                className="group/btn mt-6 flex w-full items-center justify-between rounded-full bg-gradient-to-r from-[#174C3A] to-[#216448] px-5 py-3.5 text-[9px] font-extrabold uppercase tracking-[0.17em] text-white shadow-[0_8px_20px_rgba(23,76,58,0.15)] transition-all duration-300 hover:shadow-[0_12px_28px_rgba(23,76,58,0.25)] sm:px-6"
+                disabled={isOutOfStock}
+                className="group/btn mt-6 flex w-full items-center justify-between rounded-full bg-gradient-to-r from-[#174C3A] to-[#216448] px-5 py-3.5 text-[9px] font-extrabold uppercase tracking-[0.17em] text-white shadow-[0_8px_20px_rgba(23,76,58,0.15)] transition-all duration-300 hover:shadow-[0_12px_28px_rgba(23,76,58,0.25)] disabled:cursor-not-allowed disabled:opacity-50 sm:px-6"
               >
-                <span>Order This Delight</span>
+                <span>
+                  {isOutOfStock ? "Out of Stock" : "Order This Delight"}
+                </span>
 
                 <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/30 transition-all duration-300 group-hover/btn:translate-x-1 group-hover/btn:bg-white group-hover/btn:text-[#174C3A]">
                   →

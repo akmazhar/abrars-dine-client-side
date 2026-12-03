@@ -8,19 +8,23 @@ import {
 } from "firebase/auth";
 
 import { createContext, useEffect, useState } from "react";
-
 import PropTypes from "prop-types";
+
 import { auth } from "../firebase/firebase.config";
 
 export const AuthContext = createContext(null);
 
+// Google Authentication Provider
 const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({
+  prompt: "select_account",
+});
 
 const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Register User
+  // Register User with Email and Password
   const createUser = (email, password) => {
     return createUserWithEmailAndPassword(auth, email, password);
   };
@@ -49,7 +53,7 @@ const AuthProvider = ({ children }) => {
         setLoading(false);
       },
       (error) => {
-        console.error("Firebase authentication error:", error);
+        console.error("Firebase Authentication Error:", error);
 
         setUser(null);
         setLoading(false);
@@ -59,6 +63,7 @@ const AuthProvider = ({ children }) => {
     return () => unsubscribe();
   }, []);
 
+  // Authentication Context Information
   const authInfo = {
     user,
     loading,

@@ -1,52 +1,79 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { Helmet } from "react-helmet";
+import { Helmet } from "react-helmet-async";
 
-const API_URL = "https://abrars-dine-server.onrender.com";
+const API_URL = "https://abrars-dine-server.vercel.app";
+
+const FALLBACK_IMAGE =
+  "https://placehold.co/600x400/F5F1E8/174C3A?text=Abrars+Dine";
+
+const formatPrice = (price) => {
+  if (
+    price === undefined ||
+    price === null ||
+    price === "" ||
+    !Number.isFinite(Number(price)) ||
+    Number(price) < 0
+  ) {
+    return "N/A";
+  }
+
+  return Number(price).toLocaleString("en-BD");
+};
 
 const MyAddedFood = () => {
   const [dataApi, setDataApi] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [retryCount, setRetryCount] = useState(0);
+
+  // Fetch Added Food
+  const fetchAddedFood = useCallback(async (signal) => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await fetch(`${API_URL}/myAddedFood`, {
+        signal,
+      });
+
+      const result = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        throw new Error(
+          result?.message || "Unable to load your food collection.",
+        );
+      }
+
+      if (!Array.isArray(result)) {
+        throw new Error("Invalid food data received from server.");
+      }
+
+      setDataApi(result);
+    } catch (err) {
+      if (err.name !== "AbortError") {
+        setError(err.message || "Something went wrong.");
+        setDataApi([]);
+      }
+    } finally {
+      if (!signal.aborted) {
+        setLoading(false);
+      }
+    }
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
 
-    const fetchAddedFood = async () => {
-      try {
-        setLoading(true);
-        setError("");
-
-        const response = await fetch(`${API_URL}/myAddedFood`, {
-          signal: controller.signal,
-        });
-
-        if (!response.ok) {
-          throw new Error("Unable to load your food collection.");
-        }
-
-        const result = await response.json();
-
-        if (!Array.isArray(result)) {
-          throw new Error("Invalid food data received from server.");
-        }
-
-        setDataApi(result);
-      } catch (err) {
-        if (err.name !== "AbortError") {
-          setError(err.message || "Something went wrong.");
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    fetchAddedFood();
+    fetchAddedFood(controller.signal);
 
     return () => controller.abort();
-  }, []);
+  }, [fetchAddedFood, retryCount]);
+
+  // Retry Handler
+  const handleRetry = () => {
+    setRetryCount((previous) => previous + 1);
+  };
 
   return (
     <>
@@ -75,6 +102,7 @@ const MyAddedFood = () => {
             <div className="max-w-2xl">
               <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#D8B56D]/40 bg-white/10 px-4 py-2 backdrop-blur-md">
                 <span className="h-2 w-2 rounded-full bg-[#E8C77D]" />
+
                 <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-[#E8C77D]">
                   Abrar's Dine Collection
                 </span>
@@ -102,6 +130,7 @@ const MyAddedFood = () => {
                   <span className="font-serif text-2xl font-bold text-[#E8C77D]">
                     {dataApi.length}
                   </span>
+
                   <span className="text-xs font-semibold uppercase tracking-widest text-white/80">
                     Added Foods
                   </span>
@@ -135,6 +164,7 @@ const MyAddedFood = () => {
           {loading && (
             <div className="flex min-h-[300px] flex-col items-center justify-center">
               <span className="loading loading-spinner loading-lg text-[#174C3A]" />
+
               <p className="mt-5 font-serif text-sm tracking-wider text-[#174C3A]">
                 Preparing Your Food Collection...
               </p>
@@ -155,7 +185,8 @@ const MyAddedFood = () => {
               </p>
 
               <button
-                onClick={() => window.location.reload()}
+                type="button"
+                onClick={handleRetry}
                 className="mt-6 rounded-full bg-[#174C3A] px-8 py-3 text-xs font-bold uppercase tracking-widest text-white transition hover:bg-[#216448]"
               >
                 Try Again
@@ -189,36 +220,34 @@ const MyAddedFood = () => {
           {/* FOOD CARDS */}
           {!loading && !error && dataApi.length > 0 && (
             <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 xl:grid-cols-3">
-              {dataApi.map((item) => {
+              {dataApi.map((item, index) => {
                 const foodName = item.name || item.food_name || "Untitled Food";
-                const foodImage = item.image || item.food_image;
+
+                const foodImage =
+                  item.image || item.food_image || FALLBACK_IMAGE;
+
                 const foodCategory =
                   item.category || item.food_category || "Chef's Special";
 
                 return (
                   <article
-                    key={item._id}
+                    key={item._id || `food-${index}`}
                     className="group flex h-full flex-col overflow-hidden rounded-[25px] border border-[#B58A42]/20 bg-white shadow-[0_10px_35px_rgba(36,56,46,0.06)] transition-all duration-500 hover:-translate-y-2 hover:border-[#B58A42]/50 hover:shadow-[0_22px_50px_rgba(36,56,46,0.13)]"
                   >
                     {/* IMAGE */}
                     <div className="relative h-[230px] overflow-hidden bg-[#EEE9DD] sm:h-[245px]">
-                      {foodImage ? (
-                        <img
-                          src={foodImage}
-                          alt={foodName}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-                          onError={(e) => {
-                            e.currentTarget.style.display = "none";
-                          }}
-                        />
-                      ) : (
-                        <div className="flex h-full items-center justify-center text-6xl">
-                          🍽️
-                        </div>
-                      )}
+                      <img
+                        src={foodImage}
+                        alt={foodName}
+                        loading="lazy"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = FALLBACK_IMAGE;
+                        }}
+                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                      />
 
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#10392C]/65 via-transparent to-transparent pointer-events-none" />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#10392C]/65 via-transparent to-transparent" />
 
                       <div className="absolute left-4 top-4">
                         <span className="rounded-full border border-white/30 bg-white/90 px-4 py-2 text-[9px] font-extrabold uppercase tracking-widest text-[#174C3A] shadow-md backdrop-blur-md">
@@ -228,7 +257,7 @@ const MyAddedFood = () => {
 
                       <div className="absolute bottom-4 right-4 rounded-full border border-[#E8C77D]/50 bg-[#174C3A]/95 px-5 py-2 shadow-lg">
                         <span className="font-serif text-lg font-bold text-[#E8C77D]">
-                          $ {item.price ?? "N/A"}
+                          ৳ {formatPrice(item.price)}
                         </span>
                       </div>
                     </div>
@@ -255,6 +284,7 @@ const MyAddedFood = () => {
                             <span className="text-xs font-semibold text-[#829087]">
                               Category
                             </span>
+
                             <span className="text-right text-xs font-bold text-[#174C3A]">
                               {foodCategory}
                             </span>
@@ -264,6 +294,7 @@ const MyAddedFood = () => {
                             <span className="text-xs font-semibold text-[#829087]">
                               Origin
                             </span>
+
                             <span className="text-right text-xs font-bold text-[#174C3A]">
                               {item.origin || "N/A"}
                             </span>
@@ -273,6 +304,7 @@ const MyAddedFood = () => {
                             <span className="text-xs font-semibold text-[#829087]">
                               Available Quantity
                             </span>
+
                             <span className="text-right text-xs font-bold text-[#174C3A]">
                               {item.quantity ?? "N/A"}
                             </span>
@@ -292,23 +324,29 @@ const MyAddedFood = () => {
                       </div>
 
                       {/* UPDATE BUTTON */}
-                      <Link
-                        to={`/UpdateFood/${item._id}`}
-                        className="mt-6 flex w-full items-center justify-center gap-3 rounded-full bg-gradient-to-r from-[#174C3A] to-[#216448] px-5 py-3.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-white shadow-[0_8px_20px_rgba(23,76,58,0.15)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_25px_rgba(23,76,58,0.25)]"
-                      >
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          className="h-4 w-4"
-                          aria-hidden="true"
+                      {item._id ? (
+                        <Link
+                          to={`/UpdateFood/${item._id}`}
+                          className="mt-6 flex w-full items-center justify-center gap-3 rounded-full bg-gradient-to-r from-[#174C3A] to-[#216448] px-5 py-3.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-white shadow-[0_8px_20px_rgba(23,76,58,0.15)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_25px_rgba(23,76,58,0.25)]"
                         >
-                          <path d="M12 20h9" />
-                          <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
-                        </svg>
-                        Update Food Details
-                      </Link>
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            className="h-4 w-4"
+                            aria-hidden="true"
+                          >
+                            <path d="M12 20h9" />
+                            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
+                          </svg>
+                          Update Food Details
+                        </Link>
+                      ) : (
+                        <p className="mt-6 text-center text-xs text-red-500">
+                          Update unavailable: Food ID missing.
+                        </p>
+                      )}
                     </div>
 
                     <div className="h-[3px] w-0 bg-gradient-to-r from-[#B58A42] to-[#E8C77D] transition-all duration-500 group-hover:w-full" />

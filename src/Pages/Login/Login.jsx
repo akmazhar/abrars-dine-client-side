@@ -15,7 +15,7 @@ import {
   FiShield,
 } from "react-icons/fi";
 import Swal from "sweetalert2";
-import { Helmet } from "react-helmet";
+import { Helmet } from "react-helmet-async";
 import "./Login.css";
 
 const Login = () => {

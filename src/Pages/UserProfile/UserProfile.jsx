@@ -31,7 +31,7 @@ const UserProfile = () => {
     photoURL: "",
   });
 
-  // Sync Firebase User Information
+  // Sync Firebase user information
   useEffect(() => {
     if (user) {
       setFormData({
@@ -42,19 +42,25 @@ const UserProfile = () => {
     }
   }, [user]);
 
-  // Handle Input Changes
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+  // Handle input changes
+  const handleChange = (event) => {
+    const { name, value } = event.target;
 
     setFormData((previous) => ({
       ...previous,
       [name]: value,
     }));
+
+    if (name === "photoURL") {
+      setPhotoError(false);
+    }
   };
 
-  // Update Profile
-  const handleUpdateProfile = async (e) => {
-    e.preventDefault();
+  // Update profile
+  const handleUpdateProfile = async (event) => {
+    event.preventDefault();
+
+    if (!user) return;
 
     const displayName = formData.displayName.trim();
     const photoURL = formData.photoURL.trim();
@@ -78,7 +84,6 @@ const UserProfile = () => {
         photoURL: photoURL || null,
       });
 
-      // Refresh local Firebase user data
       await user.reload();
 
       setFormData({
@@ -110,7 +115,7 @@ const UserProfile = () => {
     }
   };
 
-  // Cancel Editing
+  // Cancel editing
   const handleCancel = () => {
     setFormData({
       displayName: user?.displayName || "",
@@ -122,7 +127,7 @@ const UserProfile = () => {
     setIsEditing(false);
   };
 
-  // Format Firebase Dates
+  // Format date
   const formatDate = (dateString) => {
     if (!dateString) return "Not available";
 
@@ -139,6 +144,7 @@ const UserProfile = () => {
     });
   };
 
+  // Format date and time
   const formatDateTime = (dateString) => {
     if (!dateString) return "Not available";
 
@@ -157,7 +163,7 @@ const UserProfile = () => {
     });
   };
 
-  // Initials for Avatar Fallback
+  // Avatar initials
   const getInitials = (name) => {
     if (!name) return "U";
 
@@ -169,13 +175,13 @@ const UserProfile = () => {
       .join("");
   };
 
-  // Authentication Loading
+  // Loading state
   if (loading) {
     return (
       <div className="flex min-h-[70vh] items-center justify-center bg-[#F5F1E8]">
         <div className="text-center">
           <span className="loading loading-spinner loading-lg text-[#174C3A]" />
-          <p className="mt-4 text-sm font-medium text-gray-500">
+          <p className="mt-4 text-sm font-medium text-[#78847B]">
             Loading your profile...
           </p>
         </div>
@@ -183,11 +189,11 @@ const UserProfile = () => {
     );
   }
 
-  // No Authenticated User
+  // Authentication check
   if (!user) {
     return (
       <section className="flex min-h-[70vh] items-center justify-center bg-[#F5F1E8] px-4 py-12">
-        <div className="w-full max-w-md rounded-3xl bg-white p-8 text-center shadow-xl sm:p-10">
+        <div className="w-full max-w-md rounded-3xl border border-[#E9DFCA] bg-white p-8 text-center shadow-xl sm:p-10">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#174C3A]/10 text-3xl text-[#174C3A]">
             <FiUser />
           </div>
@@ -196,7 +202,7 @@ const UserProfile = () => {
             Login Required
           </h2>
 
-          <p className="mt-3 text-sm leading-7 text-gray-500">
+          <p className="mt-3 text-sm leading-7 text-[#78847B]">
             Please sign in to view and manage your profile information.
           </p>
 
@@ -231,43 +237,46 @@ const UserProfile = () => {
   const accountCreated = user.metadata?.creationTime;
   const lastSignIn = user.metadata?.lastSignInTime;
 
+  const inputClass =
+    "h-12 w-full rounded-xl border border-[#D9D3C5] bg-[#FCFBF8] pl-12 pr-4 text-sm font-medium text-[#24382E] outline-none transition duration-300 placeholder:text-[#A6ADA6] hover:border-[#B58A42]/60 focus:border-[#174C3A] focus:bg-white focus:ring-4 focus:ring-[#174C3A]/10";
+
   return (
-    <main className="min-h-screen bg-[#F5F1E8] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+    <main className="min-h-screen bg-[#F5F1E8] px-4 py-8 font-sans sm:px-6 sm:py-10 lg:px-8 lg:py-14">
       <div className="mx-auto max-w-6xl">
         {/* Page Heading */}
-        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <span className="text-xs font-bold uppercase tracking-[3px] text-[#B58A42]">
+            <span className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#B58A42]">
               My Account
             </span>
 
-            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#174C3A] sm:text-4xl">
+            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#174C3A] sm:text-4xl lg:text-5xl">
               My Profile
             </h1>
 
-            <p className="mt-2 text-sm leading-6 text-gray-500 sm:text-base">
+            <p className="mt-3 text-sm leading-7 text-[#78847B] sm:text-base">
               Manage your personal information and account details.
             </p>
           </div>
 
           <Link
             to="/"
-            className="inline-flex w-fit items-center gap-2 rounded-xl border border-[#174C3A]/15 bg-white px-5 py-3 text-sm font-semibold text-[#174C3A] transition hover:border-[#174C3A] hover:bg-[#174C3A] hover:text-white"
+            className="inline-flex w-fit items-center gap-2 rounded-xl border border-[#174C3A]/15 bg-white px-5 py-3 text-sm font-bold text-[#174C3A] transition hover:border-[#174C3A] hover:bg-[#174C3A] hover:text-white"
           >
             <FiArrowLeft />
             Back to Home
           </Link>
-        </div>
+        </header>
 
         {/* Main Profile Card */}
-        <div className="overflow-hidden rounded-[28px] bg-white shadow-[0_15px_60px_rgba(16,57,44,0.09)]">
+        <section className="overflow-hidden rounded-[28px] border border-[#E9DFCA] bg-white shadow-[0_15px_60px_rgba(16,57,44,0.09)]">
           {/* Profile Banner */}
-          <div className="relative overflow-hidden bg-[#174C3A] px-6 py-10 sm:px-10 sm:py-12">
+          <div className="relative overflow-hidden bg-gradient-to-br from-[#10392C] via-[#174C3A] to-[#216448] px-6 py-10 sm:px-10 sm:py-12">
             <div className="absolute -right-16 -top-24 h-64 w-64 rounded-full border border-white/10" />
             <div className="absolute -right-5 -top-14 h-44 w-44 rounded-full border border-white/10" />
             <div className="absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-white/[0.04]" />
 
-            <div className="relative z-10 flex flex-col items-center gap-6 sm:flex-row sm:items-center sm:gap-8">
+            <div className="relative z-10 flex flex-col items-center gap-6 sm:flex-row sm:gap-8">
               {/* Avatar */}
               <div className="relative shrink-0">
                 {profileImage && !photoError ? (
@@ -290,7 +299,7 @@ const UserProfile = () => {
 
               {/* User Details */}
               <div className="text-center sm:text-left">
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[2px] text-[#E8D5AF]">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-[#E8D5AF]">
                   <FiShield />
                   Registered Member
                 </span>
@@ -304,7 +313,7 @@ const UserProfile = () => {
                   <span className="break-all">{userEmail}</span>
                 </p>
 
-                <p className="mt-3 text-xs font-medium text-[#D8B66D]">
+                <p className="mt-3 text-sm font-semibold text-[#D8B66D]">
                   Welcome to Abrar's Dine
                 </p>
               </div>
@@ -321,7 +330,7 @@ const UserProfile = () => {
                     Personal Information
                   </h3>
 
-                  <p className="mt-1 text-sm text-gray-400">
+                  <p className="mt-2 text-sm text-[#929B93]">
                     Your personal account details
                   </p>
                 </div>
@@ -333,7 +342,7 @@ const UserProfile = () => {
                       setError("");
                       setIsEditing(true);
                     }}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#174C3A]/10 px-4 py-2.5 text-sm font-bold text-[#174C3A] transition hover:bg-[#174C3A] hover:text-white"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#174C3A]/10 px-4 py-3 text-sm font-bold text-[#174C3A] transition hover:bg-[#174C3A] hover:text-white"
                   >
                     <FiEdit3 />
                     Edit Profile
@@ -343,11 +352,11 @@ const UserProfile = () => {
 
               {isEditing ? (
                 <form onSubmit={handleUpdateProfile} className="space-y-5">
-                  {/* Name Input */}
+                  {/* Full Name */}
                   <div>
                     <label
                       htmlFor="profile-name"
-                      className="mb-2 block text-sm font-semibold text-gray-700"
+                      className="mb-2 block text-sm font-bold text-[#526358]"
                     >
                       Full Name
                     </label>
@@ -364,16 +373,16 @@ const UserProfile = () => {
                         placeholder="Enter your name"
                         maxLength={80}
                         required
-                        className="h-12 w-full rounded-xl border border-gray-200 bg-[#FAFAF8] pl-12 pr-4 text-sm text-gray-800 outline-none transition focus:border-[#174C3A] focus:ring-4 focus:ring-[#174C3A]/10"
+                        className={inputClass}
                       />
                     </div>
                   </div>
 
-                  {/* Photo URL Input */}
+                  {/* Profile Photo */}
                   <div>
                     <label
                       htmlFor="profile-photo"
-                      className="mb-2 block text-sm font-semibold text-gray-700"
+                      className="mb-2 block text-sm font-bold text-[#526358]"
                     >
                       Profile Photo URL
                     </label>
@@ -388,11 +397,11 @@ const UserProfile = () => {
                         value={formData.photoURL}
                         onChange={handleChange}
                         placeholder="https://example.com/photo.jpg"
-                        className="h-12 w-full rounded-xl border border-gray-200 bg-[#FAFAF8] pl-12 pr-4 text-sm text-gray-800 outline-none transition focus:border-[#174C3A] focus:ring-4 focus:ring-[#174C3A]/10"
+                        className={inputClass}
                       />
                     </div>
 
-                    <p className="mt-2 text-xs leading-5 text-gray-400">
+                    <p className="mt-2 text-xs leading-6 text-[#929B93]">
                       Enter a publicly accessible image URL.
                     </p>
                   </div>
@@ -401,14 +410,14 @@ const UserProfile = () => {
                   {error && (
                     <div
                       role="alert"
-                      className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600"
+                      className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm leading-6 text-red-600"
                     >
-                      <FiAlertCircle className="mt-0.5 shrink-0" />
+                      <FiAlertCircle className="mt-1 shrink-0" />
                       {error}
                     </div>
                   )}
 
-                  {/* Actions */}
+                  {/* Form Actions */}
                   <div className="flex flex-wrap gap-3 pt-2">
                     <button
                       type="submit"
@@ -428,7 +437,7 @@ const UserProfile = () => {
                       type="button"
                       onClick={handleCancel}
                       disabled={saving}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-6 py-3 text-sm font-semibold text-gray-600 transition hover:bg-gray-100 disabled:opacity-60"
+                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E4E0D7] px-6 py-3 text-sm font-semibold text-[#69766D] transition hover:bg-[#F5F1E8] disabled:opacity-60"
                     >
                       <FiX />
                       Cancel
@@ -438,51 +447,51 @@ const UserProfile = () => {
               ) : (
                 <div className="space-y-4">
                   {/* Name */}
-                  <div className="flex items-center gap-4 rounded-2xl border border-gray-100 bg-[#FAFAF8] p-4 sm:p-5">
+                  <div className="flex items-center gap-4 rounded-2xl border border-[#EEECE5] bg-[#FCFBF8] p-4 sm:p-5">
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#174C3A]/10 text-xl text-[#174C3A]">
                       <FiUser />
                     </div>
 
                     <div className="min-w-0">
-                      <p className="text-xs font-medium uppercase tracking-wider text-gray-400">
+                      <p className="text-xs font-bold uppercase tracking-wider text-[#929B93]">
                         Full Name
                       </p>
 
-                      <p className="mt-1 break-words text-sm font-bold text-gray-800 sm:text-base">
+                      <p className="mt-1 break-words text-sm font-bold text-[#344B3E] sm:text-base">
                         {userName}
                       </p>
                     </div>
                   </div>
 
                   {/* Email */}
-                  <div className="flex items-center gap-4 rounded-2xl border border-gray-100 bg-[#FAFAF8] p-4 sm:p-5">
+                  <div className="flex items-center gap-4 rounded-2xl border border-[#EEECE5] bg-[#FCFBF8] p-4 sm:p-5">
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#174C3A]/10 text-xl text-[#174C3A]">
                       <FiMail />
                     </div>
 
                     <div className="min-w-0">
-                      <p className="text-xs font-medium uppercase tracking-wider text-gray-400">
+                      <p className="text-xs font-bold uppercase tracking-wider text-[#929B93]">
                         Email Address
                       </p>
 
-                      <p className="mt-1 break-all text-sm font-bold text-gray-800 sm:text-base">
+                      <p className="mt-1 break-all text-sm font-bold text-[#344B3E] sm:text-base">
                         {userEmail}
                       </p>
                     </div>
                   </div>
 
-                  {/* Authentication Provider */}
-                  <div className="flex items-center gap-4 rounded-2xl border border-gray-100 bg-[#FAFAF8] p-4 sm:p-5">
+                  {/* Sign-in Method */}
+                  <div className="flex items-center gap-4 rounded-2xl border border-[#EEECE5] bg-[#FCFBF8] p-4 sm:p-5">
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#174C3A]/10 text-xl text-[#174C3A]">
                       <FiShield />
                     </div>
 
                     <div className="min-w-0">
-                      <p className="text-xs font-medium uppercase tracking-wider text-gray-400">
+                      <p className="text-xs font-bold uppercase tracking-wider text-[#929B93]">
                         Sign-in Method
                       </p>
 
-                      <p className="mt-1 break-words text-sm font-bold text-gray-800 sm:text-base">
+                      <p className="mt-1 break-words text-sm font-bold text-[#344B3E] sm:text-base">
                         {accountType}
                       </p>
                     </div>
@@ -491,9 +500,9 @@ const UserProfile = () => {
               )}
             </div>
 
-            {/* Account Information */}
+            {/* Account Overview */}
             <aside>
-              <div className="rounded-3xl border border-[#174C3A]/10 bg-[#FAFAF8] p-5 sm:p-7">
+              <div className="rounded-3xl border border-[#174C3A]/10 bg-[#FCFBF8] p-5 sm:p-7">
                 <div className="flex items-center gap-3">
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#174C3A] text-xl text-white">
                     <FiShield />
@@ -504,17 +513,19 @@ const UserProfile = () => {
                       Account Overview
                     </h3>
 
-                    <p className="text-xs text-gray-400">
+                    <p className="mt-1 text-xs text-[#929B93]">
                       Your account activity
                     </p>
                   </div>
                 </div>
 
-                <div className="my-6 h-px bg-gray-200" />
+                <div className="my-6 h-px bg-[#E7E3DA]" />
 
                 {/* Account Status */}
                 <div className="flex items-center justify-between gap-3">
-                  <span className="text-sm text-gray-500">Account Status</span>
+                  <span className="text-sm font-medium text-[#78847B]">
+                    Account Status
+                  </span>
 
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-3 py-1.5 text-xs font-bold text-green-700">
                     <span className="h-1.5 w-1.5 rounded-full bg-green-600" />
@@ -524,7 +535,7 @@ const UserProfile = () => {
 
                 {/* Email Verification */}
                 <div className="mt-5 flex items-center justify-between gap-3">
-                  <span className="text-sm text-gray-500">
+                  <span className="text-sm font-medium text-[#78847B]">
                     Email Verification
                   </span>
 
@@ -539,18 +550,18 @@ const UserProfile = () => {
                   </span>
                 </div>
 
-                {/* Creation Date */}
+                {/* Member Since */}
                 <div className="mt-6 flex items-start gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#174C3A]/10 text-lg text-[#174C3A]">
                     <FiCalendar />
                   </div>
 
                   <div className="min-w-0">
-                    <p className="text-xs font-medium uppercase tracking-wider text-gray-400">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#929B93]">
                       Member Since
                     </p>
 
-                    <p className="mt-1 text-sm font-bold text-gray-800">
+                    <p className="mt-1 text-sm font-bold text-[#344B3E]">
                       {formatDate(accountCreated)}
                     </p>
                   </div>
@@ -563,17 +574,18 @@ const UserProfile = () => {
                   </div>
 
                   <div className="min-w-0">
-                    <p className="text-xs font-medium uppercase tracking-wider text-gray-400">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#929B93]">
                       Last Sign In
                     </p>
 
-                    <p className="mt-1 text-sm font-bold text-gray-800">
+                    <p className="mt-1 text-sm font-bold text-[#344B3E]">
                       {formatDateTime(lastSignIn)}
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-7 rounded-2xl bg-[#174C3A] p-5 text-white">
+                {/* Welcome Message */}
+                <div className="mt-7 rounded-2xl bg-gradient-to-br from-[#10392C] to-[#216448] p-5 text-white">
                   <div className="flex items-center gap-2 text-[#D8B66D]">
                     <FiCheckCircle />
                     <span className="text-xs font-bold uppercase tracking-wider">
@@ -581,7 +593,7 @@ const UserProfile = () => {
                     </span>
                   </div>
 
-                  <p className="mt-3 text-sm leading-6 text-white/80">
+                  <p className="mt-3 text-sm leading-7 text-white/80">
                     Thank you for being a part of Abrar's Dine. We are delighted
                     to have you with us.
                   </p>
@@ -597,10 +609,10 @@ const UserProfile = () => {
               </div>
             </aside>
           </div>
-        </div>
+        </section>
 
-        {/* Footer Note */}
-        <p className="mt-7 text-center text-xs leading-6 text-gray-400">
+        {/* Footer */}
+        <p className="mt-7 text-center text-xs leading-6 text-[#929B93]">
           © {new Date().getFullYear()} Abrar's Dine. All rights reserved.
         </p>
       </div>

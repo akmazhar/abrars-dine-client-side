@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import Swal from "sweetalert2";
 
-const API_URL = "https://abrars-dine-server.onrender.com";
+const API_URL = "https://abrars-dine-server.vercel.app";
+
+const FALLBACK_IMAGE =
+  "https://placehold.co/600x400/F5F1E8/174C3A?text=Abrars+Dine";
 
 const Add = () => {
   const { id } = useParams();
@@ -12,6 +15,20 @@ const Add = () => {
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState("");
 
+  // Safe HTML escaping for SweetAlert
+  const escapeHTML = (value) =>
+    String(value).replace(/[&<>"']/g, (char) => {
+      const entities = {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      };
+
+      return entities[char];
+    });
+
   // Fetch Selected Food
   useEffect(() => {
     const controller = new AbortController();
@@ -20,18 +37,20 @@ const Add = () => {
       try {
         setLoading(true);
         setError("");
+        setData(null);
 
-        const response = await fetch(`${API_URL}/myAddedFood/${id}`, {
+        // Fetch selected food from the allfood collection
+        const response = await fetch(`${API_URL}/allfood/${id}`, {
           signal: controller.signal,
         });
 
+        const result = await response.json().catch(() => null);
+
         if (!response.ok) {
-          throw new Error("Unable to load food details.");
+          throw new Error(result?.message || "Unable to load food details.");
         }
 
-        const result = await response.json();
-
-        if (!result || typeof result !== "object") {
+        if (!result || typeof result !== "object" || !result._id) {
           throw new Error("Food information is unavailable.");
         }
 
@@ -61,23 +80,50 @@ const Add = () => {
   const addFoodHandle = async () => {
     if (!data || adding) return;
 
-    const oneCart = {
-      food_image: data.food_image || data.image,
-      food_name: data.food_name || data.name,
-      price: data.price,
-      food_category: data.food_category || data.category,
-    };
+    const foodName = data.food_name || data.name;
+    const foodImage = data.food_image || data.image;
+    const foodCategory = data.food_category || data.category;
 
-    if (!oneCart.food_name || !oneCart.food_image) {
+    const numericPrice = Number(data.price);
+
+    if (!foodName || !foodImage) {
       Swal.fire({
         title: "Incomplete Information",
         text: "Food name or image is missing.",
         icon: "error",
         confirmButtonColor: "#174C3A",
+        background: "#F5F1E8",
+        color: "#24382E",
       });
 
       return;
     }
+
+    if (
+      data.price === undefined ||
+      data.price === null ||
+      data.price === "" ||
+      !Number.isFinite(numericPrice) ||
+      numericPrice < 0
+    ) {
+      Swal.fire({
+        title: "Invalid Price",
+        text: "The food price is invalid. Please contact support.",
+        icon: "warning",
+        confirmButtonColor: "#174C3A",
+        background: "#F5F1E8",
+        color: "#24382E",
+      });
+
+      return;
+    }
+
+    const oneCart = {
+      food_image: foodImage,
+      food_name: foodName,
+      price: numericPrice,
+      food_category: foodCategory || "Special Dish",
+    };
 
     try {
       setAdding(true);
@@ -90,7 +136,7 @@ const Add = () => {
         body: JSON.stringify(oneCart),
       });
 
-      const result = await response.json();
+      const result = await response.json().catch(() => ({}));
 
       if (!response.ok || !result.insertedId) {
         throw new Error(result.message || "Your food could not be added.");
@@ -101,7 +147,7 @@ const Add = () => {
         html: `
           <div style="font-family: Georgia, serif; color: #24382E;">
             <p style="font-size: 15px; line-height: 1.8;">
-              <strong>${oneCart.food_name}</strong>
+              <strong>${escapeHTML(foodName)}</strong>
               has been successfully added to your food collection.
             </p>
           </div>
@@ -113,6 +159,8 @@ const Add = () => {
         color: "#24382E",
       });
     } catch (err) {
+      console.error("Add Food Error:", err);
+
       Swal.fire({
         title: "Unable to Add Food",
         text: err.message || "Please try again later.",
@@ -155,6 +203,7 @@ const Add = () => {
           </p>
 
           <button
+            type="button"
             onClick={() => window.history.back()}
             className="mt-7 rounded-full bg-[#174C3A] px-8 py-3 text-xs font-bold uppercase tracking-widest text-white transition hover:bg-[#216448]"
           >
@@ -168,6 +217,17 @@ const Add = () => {
   const foodName = data.food_name || data.name;
   const foodImage = data.food_image || data.image;
   const foodCategory = data.food_category || data.category;
+
+  const numericPrice = Number(data.price);
+
+  const formattedPrice =
+    data.price !== undefined &&
+    data.price !== null &&
+    data.price !== "" &&
+    Number.isFinite(numericPrice) &&
+    numericPrice >= 0
+      ? numericPrice.toLocaleString("en-BD")
+      : "N/A";
 
   return (
     <main className="min-h-screen bg-[#F5F1E8] pb-16">
@@ -209,8 +269,12 @@ const Add = () => {
             {/* FOOD IMAGE */}
             <div className="relative min-h-[280px] overflow-hidden bg-[#EEE9DD] sm:min-h-[400px] lg:min-h-[540px]">
               <img
-                src={foodImage}
+                src={foodImage || FALLBACK_IMAGE}
                 alt={foodName || "Selected Food"}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = FALLBACK_IMAGE;
+                }}
                 className="absolute inset-0 h-full w-full object-cover"
               />
 
@@ -268,7 +332,7 @@ const Add = () => {
 
                 <div className="mt-2 flex items-baseline gap-2">
                   <span className="font-serif text-4xl font-bold text-[#174C3A]">
-                    $ {data.price ?? "N/A"}
+                    ৳ {formattedPrice}
                   </span>
 
                   <span className="text-xs text-[#829087]">/ Selection</span>
@@ -280,7 +344,7 @@ const Add = () => {
                 type="button"
                 onClick={addFoodHandle}
                 disabled={adding}
-                className="flex w-full items-center justify-center gap-3 rounded-full bg-gradient-to-r from-[#174C3A] to-[#216448] px-6 py-4 text-[10px] font-extrabold uppercase tracking-[0.2em] text-white shadow-[0_10px_25px_rgba(23,76,58,0.18)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_15px_35px_rgba(23,76,58,0.25)] disabled:cursor-not-allowed disabled:opacity-60"
+                className="group flex w-full items-center justify-center gap-3 rounded-full bg-gradient-to-r from-[#174C3A] to-[#216448] px-6 py-4 text-[10px] font-extrabold uppercase tracking-[0.2em] text-white shadow-[0_10px_25px_rgba(23,76,58,0.18)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_15px_35px_rgba(23,76,58,0.25)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {adding ? (
                   <>

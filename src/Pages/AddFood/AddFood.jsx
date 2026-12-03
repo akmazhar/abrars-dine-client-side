@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Helmet } from "react-helmet";
+import { Helmet } from "react-helmet-async";
 import Swal from "sweetalert2";
+
 import {
   FiCoffee,
   FiTag,
@@ -12,7 +13,11 @@ import {
   FiPlus,
   FiArrowRight,
 } from "react-icons/fi";
+
 import "./AddFood.css";
+
+// Updated Vercel Backend API
+const API_URL = "https://abrars-dine-server.vercel.app";
 
 const AddFood = () => {
   const [loading, setLoading] = useState(false);
@@ -20,53 +25,115 @@ const AddFood = () => {
   const handleAddFood = async (event) => {
     event.preventDefault();
 
+    if (loading) return;
+
     const form = event.target;
 
-    const newAllFood = {
-      name: form.name.value.trim(),
-      category: form.category.value.trim(),
-      price: form.price.value,
-      quantity: form.quantity.value,
-      origin: form.origin.value.trim(),
-      description: form.description.value.trim(),
-      image: form.image.value.trim(),
-    };
+    const name = form.name.value.trim();
+    const category = form.category.value.trim();
+    const price = Number(form.price.value);
+    const quantity = Number(form.quantity.value);
+    const origin = form.origin.value.trim();
+    const description = form.description.value.trim();
+    const image = form.image.value.trim();
 
-    setLoading(true);
+    // Form Validation
+    if (!name || !category || !origin || !description || !image) {
+      Swal.fire({
+        title: "Missing Information",
+        text: "Please complete all required fields.",
+        icon: "warning",
+        confirmButtonColor: "#174C3A",
+      });
+      return;
+    }
+
+    if (!Number.isFinite(price) || price < 0) {
+      Swal.fire({
+        title: "Invalid Price",
+        text: "Please enter a valid food price.",
+        icon: "warning",
+        confirmButtonColor: "#174C3A",
+      });
+      return;
+    }
+
+    if (!Number.isInteger(quantity) || quantity < 0) {
+      Swal.fire({
+        title: "Invalid Quantity",
+        text: "Please enter a valid whole-number quantity.",
+        icon: "warning",
+        confirmButtonColor: "#174C3A",
+      });
+      return;
+    }
+
+    if (name.length > 100 || category.length > 60) {
+      Swal.fire({
+        title: "Invalid Information",
+        text: "Please check the maximum length of the food name or category.",
+        icon: "warning",
+        confirmButtonColor: "#174C3A",
+      });
+      return;
+    }
+
+    if (description.length > 1000) {
+      Swal.fire({
+        title: "Description Too Long",
+        text: "Description must not exceed 1000 characters.",
+        icon: "warning",
+        confirmButtonColor: "#174C3A",
+      });
+      return;
+    }
 
     try {
-      const response = await fetch(
-        "https://restaurant-management-server-three.vercel.app/myAddedFood",
-        {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-          },
-          body: JSON.stringify(newAllFood),
+      setLoading(true);
+
+      const newAllFood = {
+        name,
+        category,
+        price,
+        quantity,
+        origin,
+        description,
+        image,
+      };
+
+      const response = await fetch(`${API_URL}/myAddedFood`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
         },
-      );
+        body: JSON.stringify(newAllFood),
+      });
+
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error("Failed to add food. Please try again.");
+        throw new Error(
+          data.message || "Failed to add food. Please try again.",
+        );
       }
 
-      const data = await response.json();
-
-      if (data.insertedId) {
-        await Swal.fire({
-          title: "Deliciously Done!",
-          text: "Your new food item has been added successfully.",
-          icon: "success",
-          confirmButtonText: "Wonderful!",
-          confirmButtonColor: "#059669",
-          background: "#ffffff",
-          color: "#1f2937",
-        });
-
-        form.reset();
-      } else {
-        throw new Error("Food could not be added to the database.");
+      if (!data.insertedId) {
+        throw new Error(
+          data.message || "Food could not be added to the database.",
+        );
       }
+
+      await Swal.fire({
+        title: "Deliciously Done!",
+        text: "Your new food item has been added successfully.",
+        icon: "success",
+        confirmButtonText: "Wonderful!",
+        confirmButtonColor: "#174C3A",
+        background: "#ffffff",
+        color: "#1f2937",
+      });
+
+      form.reset();
     } catch (error) {
       console.error("Add Food Error:", error);
 
@@ -74,7 +141,7 @@ const AddFood = () => {
         title: "Something Went Wrong!",
         text: error.message || "Unable to add food. Please try again.",
         icon: "error",
-        confirmButtonColor: "#059669",
+        confirmButtonColor: "#174C3A",
       });
     } finally {
       setLoading(false);

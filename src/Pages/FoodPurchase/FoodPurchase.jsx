@@ -1,6 +1,6 @@
 import { useContext, useState } from "react";
 import { useLoaderData, useNavigate } from "react-router-dom";
-import { Helmet } from "react-helmet";
+import { Helmet } from "react-helmet-async";
 import Swal from "sweetalert2";
 
 import {
@@ -14,8 +14,10 @@ import {
 
 import { AuthContext } from "../../AuthProvider/AuthProvider";
 
-// Local Backend API
-const API_URL = "https://abrars-dine-server.onrender.com";
+const API_URL = "https://abrars-dine-server.vercel.app";
+
+const FALLBACK_IMAGE =
+  "https://placehold.co/600x400/F5F1E8/174C3A?text=Abrars+Dine";
 
 const FoodPurchase = () => {
   const food = useLoaderData();
@@ -23,13 +25,18 @@ const FoodPurchase = () => {
   const navigate = useNavigate();
 
   const [buyingDate, setBuyingDate] = useState("");
-  const [purchaseQuantity, setPurchaseQuantity] = useState(1);
+  const [purchaseQuantity, setPurchaseQuantity] = useState("1");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Local date in YYYY-MM-DD format
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
+    .toISOString()
+    .split("T")[0];
 
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F5F1E8]">
-        <span className="loading loading-spinner loading-lg text-[#174C3A]"></span>
+        <span className="loading loading-spinner loading-lg text-[#174C3A]" />
       </div>
     );
   }
@@ -44,8 +51,9 @@ const FoodPurchase = () => {
         </p>
 
         <button
+          type="button"
           onClick={() => navigate("/allFood")}
-          className="mt-5 rounded-xl bg-[#174C3A] px-6 py-3 font-semibold text-white"
+          className="mt-5 rounded-xl bg-[#174C3A] px-6 py-3 font-semibold text-white transition hover:bg-[#10392C]"
         >
           Browse Foods
         </button>
@@ -55,11 +63,62 @@ const FoodPurchase = () => {
 
   const { _id, name, price, image, category, origin, quantity } = food;
 
+  // Price validation
+  const numericPrice =
+    price !== undefined &&
+    price !== null &&
+    price !== "" &&
+    Number.isFinite(Number(price)) &&
+    Number(price) >= 0
+      ? Number(price)
+      : null;
+
+  const formattedPrice =
+    numericPrice !== null ? numericPrice.toLocaleString("en-BD") : "N/A";
+
+  // Stock validation
+  const hasStockLimit =
+    quantity !== undefined && quantity !== null && quantity !== "";
+
+  const availableQuantity = Number(quantity);
+
+  const validStock =
+    !hasStockLimit ||
+    (Number.isInteger(availableQuantity) && availableQuantity >= 0);
+
+  const isOutOfStock = hasStockLimit && validStock && availableQuantity === 0;
+
+  const selectedQuantity = Number(purchaseQuantity);
+
+  const validSelectedQuantity =
+    Number.isInteger(selectedQuantity) && selectedQuantity >= 1;
+
+  const totalAmount =
+    numericPrice !== null && validSelectedQuantity
+      ? numericPrice * selectedQuantity
+      : 0;
+
+  const formattedTotal = totalAmount.toLocaleString("en-BD");
+
+  const escapeHTML = (value) =>
+    String(value).replace(/[&<>"']/g, (char) => {
+      const entities = {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      };
+
+      return entities[char];
+    });
+
   const handlePurchase = async (event) => {
     event.preventDefault();
 
     if (isSubmitting) return;
 
+    // Authentication check
     if (!user) {
       await Swal.fire({
         title: "Login Required",
@@ -79,6 +138,39 @@ const FoodPurchase = () => {
       return;
     }
 
+    // Price check
+    if (numericPrice === null) {
+      Swal.fire({
+        title: "Invalid Price",
+        text: "The food price is currently unavailable. Please contact support.",
+        icon: "error",
+        confirmButtonColor: "#174C3A",
+      });
+      return;
+    }
+
+    // Stock check
+    if (!validStock) {
+      Swal.fire({
+        title: "Stock Information Unavailable",
+        text: "The available stock information is invalid. Please contact support.",
+        icon: "warning",
+        confirmButtonColor: "#174C3A",
+      });
+      return;
+    }
+
+    if (isOutOfStock) {
+      Swal.fire({
+        title: "Out of Stock",
+        text: "Sorry, this food item is currently unavailable.",
+        icon: "warning",
+        confirmButtonColor: "#174C3A",
+      });
+      return;
+    }
+
+    // Date check
     if (!buyingDate) {
       Swal.fire({
         title: "Select a Date",
@@ -89,51 +181,66 @@ const FoodPurchase = () => {
       return;
     }
 
-    const selectedQuantity = Number(purchaseQuantity);
+    if (buyingDate < today) {
+      Swal.fire({
+        title: "Invalid Date",
+        text: "Please select today or a future date.",
+        icon: "warning",
+        confirmButtonColor: "#174C3A",
+      });
+      return;
+    }
 
-    if (!Number.isInteger(selectedQuantity) || selectedQuantity < 1) {
+    // Quantity check
+    if (!validSelectedQuantity) {
       Swal.fire({
         title: "Invalid Quantity",
-        text: "Please enter a valid quantity.",
+        text: "Please enter a valid whole number greater than zero.",
         icon: "warning",
         confirmButtonColor: "#174C3A",
       });
       return;
     }
 
-    if (
-      quantity !== undefined &&
-      Number.isFinite(Number(quantity)) &&
-      selectedQuantity > Number(quantity)
-    ) {
+    if (hasStockLimit && selectedQuantity > availableQuantity) {
       Swal.fire({
         title: "Insufficient Stock",
-        text: `Only ${quantity} items are currently available.`,
+        text: `Only ${availableQuantity} items are currently available.`,
         icon: "warning",
         confirmButtonColor: "#174C3A",
       });
       return;
     }
-
-    const orderData = {
-      quantity: selectedQuantity,
-      buyingDate,
-      buyerName: user.displayName || user.email || "Customer",
-      buyerEmail: user.email,
-    };
 
     try {
       setIsSubmitting(true);
+
+      // Get Firebase ID token
+      if (typeof user.getIdToken !== "function") {
+        throw new Error(
+          "Authentication verification is unavailable. Please log in again.",
+        );
+      }
+
+      const idToken = await user.getIdToken();
+
+      const orderData = {
+        quantity: selectedQuantity,
+        buyingDate,
+        buyerName: user.displayName || user.email || "Customer",
+        buyerEmail: user.email,
+      };
 
       const response = await fetch(`${API_URL}/foodPurchase/${_id}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${idToken}`,
         },
         body: JSON.stringify(orderData),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok || !data.success) {
         throw new Error(
@@ -141,7 +248,6 @@ const FoodPurchase = () => {
         );
       }
 
-      // Successful Purchase Alert - Stay on Current Page
       await Swal.fire({
         title: "Your Purchase is Complete!",
         html: `
@@ -149,16 +255,17 @@ const FoodPurchase = () => {
             <p style="font-size:17px; color:#174C3A; font-weight:600;">
               Thank You for Your Order!
             </p>
+
             <p style="font-size:14px; color:#666; margin-top:10px;">
-              ${name} has been successfully added to your orders.
+              ${escapeHTML(name || "Food item")} has been successfully added to your orders.
             </p>
+
             <p style="font-size:14px; color:#666; margin-top:8px;">
               Quantity: ${selectedQuantity}
             </p>
+
             <p style="font-size:20px; color:#174C3A; font-weight:700; margin-top:12px;">
-              Total: ৳${(Number(price || 0) * selectedQuantity).toLocaleString(
-                "en-BD",
-              )}
+              Total: ৳${formattedTotal}
             </p>
           </div>
         `,
@@ -169,10 +276,8 @@ const FoodPurchase = () => {
         allowEscapeKey: false,
       });
 
-      // No navigation after successful purchase.
-      // User stays on the FoodPurchase page.
-
-      setPurchaseQuantity(1);
+      // Stay on the current page after successful purchase
+      setPurchaseQuantity("1");
       setBuyingDate("");
     } catch (error) {
       console.error("Purchase Error:", error);
@@ -201,6 +306,7 @@ const FoodPurchase = () => {
       <section className="min-h-screen bg-[#F5F1E8] px-4 py-12 md:px-8">
         <div className="mx-auto max-w-6xl">
           <button
+            type="button"
             onClick={() => navigate(-1)}
             className="mb-8 inline-flex items-center gap-2 font-semibold text-[#174C3A] transition hover:text-[#B58A42]"
           >
@@ -210,12 +316,15 @@ const FoodPurchase = () => {
 
           <div className="grid overflow-hidden rounded-3xl bg-white shadow-xl lg:grid-cols-2">
             {/* Food Preview */}
-
             <div className="bg-[#174C3A] p-6 text-white md:p-10">
               <div className="overflow-hidden rounded-2xl">
                 <img
-                  src={image}
-                  alt={name}
+                  src={image || FALLBACK_IMAGE}
+                  alt={name || "Food"}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = FALLBACK_IMAGE;
+                  }}
                   className="h-72 w-full object-cover md:h-96"
                 />
               </div>
@@ -226,7 +335,7 @@ const FoodPurchase = () => {
                 </span>
 
                 <h1 className="mt-5 text-3xl font-bold leading-tight md:text-4xl">
-                  {name}
+                  {name || "Delicious Food"}
                 </h1>
 
                 <p className="mt-3 text-sm text-white/75">
@@ -238,7 +347,7 @@ const FoodPurchase = () => {
                     <p className="text-sm text-white/70">Price per item</p>
 
                     <p className="mt-1 text-3xl font-bold text-[#E7C98C]">
-                      ৳{price}
+                      ৳{formattedPrice}
                     </p>
                   </div>
 
@@ -246,15 +355,24 @@ const FoodPurchase = () => {
                     <p className="text-sm text-white/70">Available quantity</p>
 
                     <p className="mt-1 text-xl font-semibold">
-                      {quantity ?? "N/A"}
+                      {validStock && hasStockLimit
+                        ? availableQuantity
+                        : hasStockLimit
+                          ? "Unavailable"
+                          : "N/A"}
                     </p>
                   </div>
                 </div>
+
+                {isOutOfStock && (
+                  <p className="mt-5 rounded-xl bg-red-500/20 px-4 py-3 text-sm font-semibold text-red-100">
+                    This item is currently out of stock.
+                  </p>
+                )}
               </div>
             </div>
 
             {/* Purchase Form */}
-
             <div className="p-6 md:p-10 lg:p-12">
               <div className="mb-8">
                 <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#B58A42]">
@@ -272,7 +390,6 @@ const FoodPurchase = () => {
 
               <form onSubmit={handlePurchase} className="space-y-5">
                 {/* Customer Name */}
-
                 <div>
                   <label className="mb-2 block text-sm font-semibold text-gray-700">
                     Customer Name
@@ -291,7 +408,6 @@ const FoodPurchase = () => {
                 </div>
 
                 {/* Email */}
-
                 <div>
                   <label className="mb-2 block text-sm font-semibold text-gray-700">
                     Email Address
@@ -310,7 +426,6 @@ const FoodPurchase = () => {
                 </div>
 
                 {/* Quantity */}
-
                 <div>
                   <label className="mb-2 block text-sm font-semibold text-gray-700">
                     Purchase Quantity
@@ -319,17 +434,21 @@ const FoodPurchase = () => {
                   <input
                     type="number"
                     min="1"
-                    max={quantity !== undefined ? quantity : undefined}
+                    max={
+                      hasStockLimit && validStock
+                        ? availableQuantity
+                        : undefined
+                    }
                     step="1"
                     required
+                    disabled={isOutOfStock || isSubmitting}
                     value={purchaseQuantity}
                     onChange={(e) => setPurchaseQuantity(e.target.value)}
-                    className="w-full rounded-xl border border-gray-200 px-4 py-3.5 outline-none transition focus:border-[#174C3A] focus:ring-2 focus:ring-[#174C3A]/10"
+                    className="w-full rounded-xl border border-gray-200 px-4 py-3.5 outline-none transition focus:border-[#174C3A] focus:ring-2 focus:ring-[#174C3A]/10 disabled:cursor-not-allowed disabled:bg-gray-100"
                   />
                 </div>
 
                 {/* Buying Date */}
-
                 <div>
                   <label className="mb-2 block text-sm font-semibold text-gray-700">
                     Buying Date
@@ -341,13 +460,7 @@ const FoodPurchase = () => {
                     <input
                       type="date"
                       required
-                      min={
-                        new Date(
-                          Date.now() - new Date().getTimezoneOffset() * 60000,
-                        )
-                          .toISOString()
-                          .split("T")[0]
-                      }
+                      min={today}
                       value={buyingDate}
                       onChange={(e) => setBuyingDate(e.target.value)}
                       className="w-full rounded-xl border border-gray-200 py-3.5 pl-11 pr-4 outline-none transition focus:border-[#174C3A] focus:ring-2 focus:ring-[#174C3A]/10"
@@ -356,16 +469,15 @@ const FoodPurchase = () => {
                 </div>
 
                 {/* Order Summary */}
-
                 <div className="rounded-xl bg-[#F5F1E8] p-4">
                   <div className="flex items-center justify-between text-sm text-gray-600">
                     <span>Price per item</span>
-                    <span>৳{price}</span>
+                    <span>৳{formattedPrice}</span>
                   </div>
 
                   <div className="mt-3 flex items-center justify-between text-sm text-gray-600">
                     <span>Quantity</span>
-                    <span>{Number(purchaseQuantity) || 0}</span>
+                    <span>{validSelectedQuantity ? selectedQuantity : 0}</span>
                   </div>
 
                   <div className="mt-4 flex items-center justify-between border-t border-[#174C3A]/10 pt-4">
@@ -374,26 +486,26 @@ const FoodPurchase = () => {
                     </span>
 
                     <span className="text-2xl font-bold text-[#174C3A]">
-                      ৳
-                      {(
-                        Number(price || 0) * (Number(purchaseQuantity) || 0)
-                      ).toLocaleString("en-BD")}
+                      ৳{formattedTotal}
                     </span>
                   </div>
                 </div>
 
-                {/* Confirm Purchase Button */}
-
+                {/* Confirm Purchase */}
                 <button
                   type="submit"
-                  disabled={isSubmitting}
+                  disabled={
+                    isSubmitting || isOutOfStock || numericPrice === null
+                  }
                   className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#174C3A] px-6 py-4 font-bold text-white shadow-lg transition hover:bg-[#10392C] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isSubmitting ? (
                     <>
-                      <span className="loading loading-spinner loading-sm"></span>
+                      <span className="loading loading-spinner loading-sm" />
                       Processing...
                     </>
+                  ) : isOutOfStock ? (
+                    "Currently Out of Stock"
                   ) : (
                     <>
                       <FiShoppingBag />

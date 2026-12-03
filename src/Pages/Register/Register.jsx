@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { updateProfile } from "firebase/auth";
 import { AuthContext } from "../../AuthProvider/AuthProvider";
 import { FcGoogle } from "react-icons/fc";
+
 import {
   FiUser,
   FiMail,
@@ -14,6 +15,7 @@ import {
   FiShield,
   FiCheckCircle,
 } from "react-icons/fi";
+
 import Swal from "sweetalert2";
 
 const Register = () => {
@@ -29,7 +31,7 @@ const Register = () => {
   const handleRegister = async (e) => {
     e.preventDefault();
 
-    const form = e.target;
+    const form = e.currentTarget;
 
     const name = form.name.value.trim();
     const photo = form.photo.value.trim();
@@ -65,17 +67,34 @@ const Register = () => {
       return;
     }
 
+    // Validate optional photo URL
+    if (photo) {
+      try {
+        const photoURL = new URL(photo);
+
+        if (!["http:", "https:"].includes(photoURL.protocol)) {
+          throw new Error("Invalid photo URL");
+        }
+      } catch {
+        setRegisterError("Please enter a valid profile photo URL.");
+        return;
+      }
+    }
+
     try {
       setLoading(true);
 
       // Create Firebase Account
       const result = await createUser(email, password);
 
-      // Update Firebase User Profile
+      // Update Firebase Profile
       await updateProfile(result.user, {
         displayName: name,
         ...(photo ? { photoURL: photo } : {}),
       });
+
+      // Refresh Firebase User Profile
+      await result.user.reload();
 
       await Swal.fire({
         icon: "success",
@@ -87,7 +106,7 @@ const Register = () => {
         color: "#174C3A",
       });
 
-      navigate("/");
+      navigate("/", { replace: true });
     } catch (error) {
       console.error("Registration Error:", error);
 
@@ -100,6 +119,7 @@ const Register = () => {
           "Network error. Please check your internet connection.",
         "auth/operation-not-allowed":
           "Email registration is currently unavailable.",
+        "auth/too-many-requests": "Too many attempts. Please try again later.",
       };
 
       setRegisterError(
@@ -127,15 +147,25 @@ const Register = () => {
         color: "#174C3A",
       });
 
-      navigate("/");
+      navigate("/", { replace: true });
     } catch (error) {
       console.error("Google Sign-in Error:", error);
 
+      const errorMessages = {
+        "auth/popup-closed-by-user": "Google sign-in was cancelled.",
+        "auth/popup-blocked": "Your browser blocked the Google sign-in popup.",
+        "auth/account-exists-with-different-credential":
+          "An account already exists with this email using another sign-in method.",
+        "auth/network-request-failed":
+          "Network error. Please check your internet connection.",
+        "auth/operation-not-allowed":
+          "Google sign-in is currently unavailable.",
+      };
+
       if (error.code !== "auth/popup-closed-by-user") {
         setRegisterError(
-          error.code === "auth/popup-blocked"
-            ? "Your browser blocked the Google sign-in popup."
-            : "Google sign-in failed. Please try again.",
+          errorMessages[error.code] ||
+            "Google sign-in failed. Please try again.",
         );
       }
     } finally {
@@ -148,7 +178,6 @@ const Register = () => {
       <div className="mx-auto grid w-full max-w-6xl overflow-hidden rounded-[28px] bg-white shadow-[0_20px_70px_rgba(16,57,44,0.12)] lg:min-h-[720px] lg:grid-cols-2">
         {/* LEFT SIDE - BRANDING */}
         <div className="relative hidden flex-col justify-between overflow-hidden bg-[#174C3A] p-10 text-white lg:flex xl:p-14">
-          {/* Decorative Elements */}
           <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full border border-white/10" />
           <div className="absolute -right-12 -top-12 h-56 w-56 rounded-full border border-white/10" />
           <div className="absolute -bottom-32 -left-24 h-80 w-80 rounded-full bg-white/[0.04]" />
@@ -163,6 +192,7 @@ const Register = () => {
                 <h2 className="text-xl font-extrabold tracking-wide">
                   ABRAR'S DINE
                 </h2>
+
                 <p className="text-[10px] font-medium uppercase tracking-[3px] text-[#D9C59D]">
                   Taste of Excellence
                 </p>
@@ -222,6 +252,7 @@ const Register = () => {
               <h2 className="text-xl font-extrabold tracking-wide text-[#174C3A]">
                 ABRAR'S DINE
               </h2>
+
               <p className="text-[10px] font-semibold uppercase tracking-[3px] text-[#B58A42]">
                 Taste of Excellence
               </p>
@@ -344,7 +375,7 @@ const Register = () => {
 
                 <button
                   type="button"
-                  onClick={() => setShowPassword(!showPassword)}
+                  onClick={() => setShowPassword((previous) => !previous)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-lg text-gray-400 transition hover:text-[#174C3A]"
                 >
@@ -416,9 +447,11 @@ const Register = () => {
           {/* Divider */}
           <div className="my-7 flex items-center gap-4">
             <div className="h-px flex-1 bg-gray-200" />
+
             <span className="text-xs font-medium uppercase tracking-wider text-gray-400">
               Or continue with
             </span>
+
             <div className="h-px flex-1 bg-gray-200" />
           </div>
 

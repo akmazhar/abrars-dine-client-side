@@ -1,4 +1,4 @@
-import { Helmet } from "react-helmet";
+import { Helmet } from "react-helmet-async";
 
 const Blog = () => {
   const blogUrl = "https://akmazhar2475.hashnode.dev/";

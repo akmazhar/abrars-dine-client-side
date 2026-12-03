@@ -106,91 +106,92 @@ const Banner = () => {
             <div className="relative z-10 mx-auto flex h-full w-full max-w-[1440px] items-center px-5 py-14 sm:px-10 lg:px-16 xl:px-20">
               <div className="w-full max-w-[590px]">
                 {/* Eyebrow */}
-                <div className="mb-5 inline-flex items-center gap-2.5 rounded-full border border-[#B58A42]/30 bg-white/65 px-3.5 py-2 shadow-sm backdrop-blur-md sm:mb-6 sm:px-4">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#B58A42] shadow-[0_0_8px_rgba(181,138,66,0.6)]" />
+                <div className="mb-5 inline-flex items-center gap-3 rounded-full border border-[#B58A42]/35 bg-white/75 px-4 py-2.5 shadow-sm backdrop-blur-md sm:mb-6 sm:px-5">
+                  <span className="h-2 w-2 rounded-full bg-[#B58A42] shadow-[0_0_8px_rgba(181,138,66,0.6)]" />
 
-                  <span className="text-[8px] font-extrabold uppercase tracking-[0.2em] text-[#174C3A] sm:text-[10px] sm:tracking-[0.25em]">
+                  <span className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#174C3A] sm:text-xs sm:tracking-[0.22em]">
                     {slide.eyebrow}
                   </span>
                 </div>
 
-                {/* Compact Editorial Heading */}
-                <h1 className="font-serif text-[clamp(2rem,5.1vw,4.25rem)] font-medium leading-[1.12] tracking-[-0.045em] text-[#24382E]">
+                {/* Main Heading */}
+                <h1 className="font-serif text-[clamp(2.25rem,5vw,4.25rem)] font-semibold leading-[1.12] tracking-[-0.035em] text-[#24382E]">
                   <span className="block">{slide.title}</span>
 
-                  <span className="mt-1 block font-semibold italic leading-[1.15] text-[#174C3A]">
+                  <span className="mt-1 block font-bold italic leading-[1.15] text-[#174C3A]">
                     {slide.highlight}
                   </span>
                 </h1>
 
                 {/* Decorative Separator */}
-                <div className="mt-5 flex items-center gap-2.5 sm:mt-6">
-                  <span className="h-[2px] w-10 bg-[#B58A42]" />
-                  <span className="h-1.5 w-1.5 rotate-45 bg-[#B58A42]" />
-                  <span className="h-px w-7 bg-[#B58A42]/50" />
+                <div className="mt-6 flex items-center gap-3">
+                  <span className="h-[2px] w-12 bg-[#B58A42]" />
+                  <span className="h-2 w-2 rotate-45 bg-[#B58A42]" />
+                  <span className="h-px w-9 bg-[#B58A42]/50" />
                 </div>
 
                 {/* Brand Identity */}
-                <div className="mt-5 flex flex-wrap items-center gap-2.5 sm:mt-6 sm:gap-3">
-                  <span className="font-serif text-xl font-bold tracking-tight text-[#174C3A] sm:text-2xl">
+                <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <span className="font-serif text-2xl font-bold tracking-tight text-[#174C3A] sm:text-3xl">
                     Abrar's Dine
                   </span>
 
-                  <span className="rounded-full border border-[#B58A42]/40 px-2.5 py-1 text-[7px] font-bold uppercase tracking-[0.16em] text-[#947039] sm:text-[8px] sm:tracking-[0.2em]">
+                  <span className="rounded-full border border-[#B58A42]/40 bg-white/40 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.16em] text-[#947039] sm:text-[10px] sm:tracking-[0.18em]">
                     Taste & Tradition
                   </span>
                 </div>
 
                 {/* Description */}
-                <p className="mt-4 max-w-[470px] text-[12px] font-normal leading-[1.8] tracking-[0.01em] text-[#59665D] sm:mt-5 sm:text-[14px] sm:leading-[1.9]">
+                <p className="mt-5 max-w-[490px] text-sm font-medium leading-[1.85] tracking-normal text-[#59665D] sm:text-base sm:leading-[1.9]">
                   {slide.description}
                 </p>
 
                 {/* Action Buttons */}
-                <div className="mt-7 flex flex-wrap items-center gap-4 sm:mt-8 sm:gap-5">
+                <div className="mt-8 flex flex-wrap items-center gap-5 sm:mt-9 sm:gap-6">
                   <Link
-                    to="/AllFood"
-                    className="group inline-flex items-center gap-3 rounded-full bg-gradient-to-r from-[#174C3A] to-[#216448] px-5 py-3 text-[9px] font-extrabold uppercase tracking-[0.14em] text-white shadow-[0_10px_25px_rgba(23,76,58,0.20)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(23,76,58,0.30)] sm:gap-4 sm:px-7 sm:py-3.5 sm:text-[10px]"
+                    to="/allFood"
+                    className="group inline-flex min-h-[50px] items-center justify-center gap-4 rounded-full bg-gradient-to-r from-[#174C3A] to-[#216448] px-7 py-3.5 text-xs font-extrabold uppercase tracking-[0.12em] text-white shadow-[0_10px_25px_rgba(23,76,58,0.20)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(23,76,58,0.30)] focus:outline-none focus:ring-2 focus:ring-[#B58A42] focus:ring-offset-2 sm:px-8 sm:text-sm"
                   >
-                    Explore Our Menu
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full border border-white/30 transition-all duration-300 group-hover:translate-x-1 group-hover:bg-white group-hover:text-[#174C3A]">
+                    <span>Explore Our Menu</span>
+
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/30 text-base transition-all duration-300 group-hover:translate-x-1 group-hover:bg-white group-hover:text-[#174C3A]">
                       →
                     </span>
                   </Link>
 
-                  <div className="flex items-center gap-2.5">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#B58A42]/40 text-[#B58A42]">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#B58A42]/45 bg-white/40 text-[#B58A42]">
                       <svg
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="1.5"
-                        className="h-3.5 w-3.5"
+                        className="h-4 w-4"
                         aria-hidden="true"
                       >
                         <path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3z" />
                       </svg>
                     </span>
 
-                    <span className="text-[8px] font-bold uppercase tracking-[0.12em] text-[#68766C] sm:text-[9px] sm:tracking-[0.15em]">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#68766C] sm:text-xs sm:tracking-[0.14em]">
                       Crafted With Passion
                     </span>
                   </div>
                 </div>
 
                 {/* Slide Counter */}
-                <div className="mt-8 flex items-center gap-3 sm:mt-10 sm:gap-4">
-                  <span className="font-serif text-2xl font-semibold text-[#174C3A] sm:text-3xl">
+                <div className="mt-9 flex items-center gap-4 sm:mt-11">
+                  <span className="font-serif text-3xl font-bold text-[#174C3A] sm:text-4xl">
                     {activeItem.number}
                   </span>
 
-                  <span className="h-px w-9 bg-[#B58A42] sm:w-12" />
+                  <span className="h-px w-12 bg-[#B58A42] sm:w-14" />
 
-                  <span className="text-[9px] font-bold tracking-[0.18em] text-[#8A9188]">
+                  <span className="text-xs font-bold tracking-[0.18em] text-[#8A9188]">
                     0{slides.length}
                   </span>
 
-                  <span className="ml-1 text-[8px] font-bold uppercase tracking-[0.16em] text-[#A0A69E] sm:text-[9px]">
+                  <span className="ml-1 text-[10px] font-bold uppercase tracking-[0.15em] text-[#8A9188] sm:text-xs">
                     Featured Collection
                   </span>
                 </div>
@@ -208,22 +209,22 @@ const Banner = () => {
               onClick={() => setActiveSlide(index)}
               aria-label={`Go to slide ${index + 1}`}
               aria-current={activeSlide === index ? "true" : undefined}
-              className={`h-[3px] rounded-full transition-all duration-500 ${
+              className={`h-[4px] rounded-full transition-all duration-500 ${
                 activeSlide === index
-                  ? "w-9 bg-[#174C3A] sm:w-11"
-                  : "w-3.5 bg-[#174C3A]/25 hover:bg-[#174C3A]/60"
+                  ? "w-10 bg-[#174C3A] sm:w-12"
+                  : "w-4 bg-[#174C3A]/25 hover:bg-[#174C3A]/60"
               }`}
             />
           ))}
         </div>
 
         {/* Navigation */}
-        <div className="absolute bottom-6 right-5 z-20 flex items-center gap-2 sm:bottom-8 sm:right-10 sm:gap-3 lg:right-20">
+        <div className="absolute bottom-6 right-5 z-20 flex items-center gap-3 sm:bottom-8 sm:right-10 sm:gap-3 lg:right-20">
           <button
             type="button"
             onClick={prevSlide}
             aria-label="Previous slide"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#174C3A]/20 bg-white/80 text-base text-[#174C3A] shadow-md backdrop-blur-md transition-all duration-300 hover:bg-[#174C3A] hover:text-white sm:h-12 sm:w-12"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-[#174C3A]/20 bg-white/85 text-xl font-medium text-[#174C3A] shadow-md backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:bg-[#174C3A] hover:text-white sm:h-12 sm:w-12"
           >
             ←
           </button>
@@ -232,7 +233,7 @@ const Banner = () => {
             type="button"
             onClick={nextSlide}
             aria-label="Next slide"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#174C3A]/20 bg-white/80 text-base text-[#174C3A] shadow-md backdrop-blur-md transition-all duration-300 hover:bg-[#174C3A] hover:text-white sm:h-12 sm:w-12"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-[#174C3A]/20 bg-white/85 text-xl font-medium text-[#174C3A] shadow-md backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:bg-[#174C3A] hover:text-white sm:h-12 sm:w-12"
           >
             →
           </button>

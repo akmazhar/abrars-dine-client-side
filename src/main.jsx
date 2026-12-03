@@ -1,5 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
+import { HelmetProvider } from "react-helmet-async";
 import "./index.css";
 
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
@@ -20,22 +21,35 @@ import PrivetRoute from "./Router/PrivetRoute";
 import FoodPurchase from "./Pages/FoodPurchase/FoodPurchase";
 import AddFood from "./Pages/AddFood/AddFood";
 import UserProfile from "./Pages/UserProfile/UserProfile";
+import SearchFunctionality from "./Pages/SearchFunctionality/SearchFunctionality";
 
-const API_URL = "https://abrars-dine-server.onrender.com";
+// Vercel Backend API
+const API_URL = "https://abrars-dine-server.vercel.app";
+
+// Common API response handler
+const fetchData = async (url, errorMessage) => {
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Response(errorMessage, {
+      status: response.status,
+      statusText: response.statusText,
+    });
+  }
+
+  return response.json();
+};
 
 const router = createBrowserRouter([
   {
     path: "/",
     element: <MainLayout />,
     errorElement: <ErrorPage />,
-
     children: [
       {
         index: true,
         element: <Home />,
       },
-
-      // Authentication
       {
         path: "register",
         element: <Register />,
@@ -44,32 +58,25 @@ const router = createBrowserRouter([
         path: "login",
         element: <Login />,
       },
-
-      // All Food
       {
         path: "allFood",
         element: <AllFood />,
-        loader: async () => {
-          const response = await fetch(`${API_URL}/allfood`);
-
-          if (!response.ok) {
-            throw new Response("Failed to load food data", {
-              status: response.status,
-              statusText: response.statusText,
-            });
-          }
-
-          return response.json();
-        },
+        loader: () =>
+          fetchData(`${API_URL}/allfood`, "Failed to load food data"),
       },
-
-      // Blog
+      {
+        path: "search",
+        element: <SearchFunctionality />,
+        loader: () =>
+          fetchData(
+            `${API_URL}/allfood`,
+            "Failed to load food data for search",
+          ),
+      },
       {
         path: "blog",
         element: <Blog />,
       },
-
-      // My Orders
       {
         path: "myOrder",
         element: (
@@ -78,8 +85,6 @@ const router = createBrowserRouter([
           </PrivetRoute>
         ),
       },
-
-      // User Profile
       {
         path: "userProfile",
         element: (
@@ -88,8 +93,6 @@ const router = createBrowserRouter([
           </PrivetRoute>
         ),
       },
-
-      // Update Food
       {
         path: "UpdateFood/:id",
         element: (
@@ -97,23 +100,12 @@ const router = createBrowserRouter([
             <UpdateFood />
           </PrivetRoute>
         ),
-        loader: async ({ params }) => {
-          const response = await fetch(
+        loader: ({ params }) =>
+          fetchData(
             `${API_URL}/updateFood/${encodeURIComponent(params.id)}`,
-          );
-
-          if (!response.ok) {
-            throw new Response("Failed to load food details", {
-              status: response.status,
-              statusText: response.statusText,
-            });
-          }
-
-          return response.json();
-        },
+            "Failed to load food details",
+          ),
       },
-
-      // My Added Food
       {
         path: "myAddedFood",
         element: (
@@ -122,14 +114,10 @@ const router = createBrowserRouter([
           </PrivetRoute>
         ),
       },
-
-      // Food Details
       {
         path: "details/:id",
         element: <Details />,
       },
-
-      // Food Purchase
       {
         path: "foodPurchase/:id",
         element: (
@@ -137,21 +125,12 @@ const router = createBrowserRouter([
             <FoodPurchase />
           </PrivetRoute>
         ),
-        loader: async ({ params }) => {
-          const response = await fetch(`${API_URL}/foodPurchase/${params.id}`);
-
-          if (!response.ok) {
-            throw new Response("Failed to load purchase details", {
-              status: response.status,
-              statusText: response.statusText,
-            });
-          }
-
-          return response.json();
-        },
+        loader: ({ params }) =>
+          fetchData(
+            `${API_URL}/foodPurchase/${encodeURIComponent(params.id)}`,
+            "Failed to load purchase details",
+          ),
       },
-
-      // Add Food
       {
         path: "addFood",
         element: (
@@ -166,8 +145,10 @@ const router = createBrowserRouter([
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <AuthProvider>
-      <RouterProvider router={router} />
-    </AuthProvider>
+    <HelmetProvider>
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>
+    </HelmetProvider>
   </React.StrictMode>,
 );
