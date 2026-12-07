@@ -3,7 +3,7 @@ import { useLoaderData } from "react-router-dom";
 
 import { FiChevronLeft, FiChevronRight, FiRefreshCw } from "react-icons/fi";
 
-const API_URL = "https://abrars-dine-server.vercel.app";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 const Pagination = () => {
   const loaderData = useLoaderData();

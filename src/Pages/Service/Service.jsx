@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import FoodCard from "../FoodCard/FoodCard";
 
-const API_URL = "https://abrars-dine-server.vercel.app";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 const Service = () => {
   const [service, setService] = useState([]);

@@ -15,7 +15,7 @@ import {
 } from "react-icons/fi";
 import "./Details.css";
 
-const API_URL = "https://abrars-dine-server.vercel.app";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 const Details = () => {
   const { id } = useParams();

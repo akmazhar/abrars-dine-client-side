@@ -7,7 +7,7 @@ import {
   signOut,
 } from "firebase/auth";
 
-import { createContext, useEffect, useState } from "react";
+import { createContext, useCallback, useEffect, useState } from "react";
 import PropTypes from "prop-types";
 
 import { auth } from "../firebase/firebase.config";
@@ -16,6 +16,7 @@ export const AuthContext = createContext(null);
 
 // Google Authentication Provider
 const googleProvider = new GoogleAuthProvider();
+
 googleProvider.setCustomParameters({
   prompt: "select_account",
 });
@@ -25,42 +26,51 @@ const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   // Register User with Email and Password
-  const createUser = (email, password) => {
+  const createUser = useCallback((email, password) => {
     return createUserWithEmailAndPassword(auth, email, password);
-  };
+  }, []);
 
   // Login with Email and Password
-  const signInUser = (email, password) => {
+  const signInUser = useCallback((email, password) => {
     return signInWithEmailAndPassword(auth, email, password);
-  };
+  }, []);
 
   // Login with Google
-  const signInWithGoogle = () => {
+  const signInWithGoogle = useCallback(() => {
     return signInWithPopup(auth, googleProvider);
-  };
+  }, []);
 
   // Logout User
-  const logOut = () => {
+  const logOut = useCallback(() => {
     return signOut(auth);
-  };
+  }, []);
 
   // Firebase Authentication Observer
   useEffect(() => {
+    let isMounted = true;
+
     const unsubscribe = onAuthStateChanged(
       auth,
       (currentUser) => {
-        setUser(currentUser);
-        setLoading(false);
+        if (isMounted) {
+          setUser(currentUser);
+          setLoading(false);
+        }
       },
       (error) => {
         console.error("Firebase Authentication Error:", error);
 
-        setUser(null);
-        setLoading(false);
+        if (isMounted) {
+          setUser(null);
+          setLoading(false);
+        }
       },
     );
 
-    return () => unsubscribe();
+    return () => {
+      isMounted = false;
+      unsubscribe();
+    };
   }, []);
 
   // Authentication Context Information

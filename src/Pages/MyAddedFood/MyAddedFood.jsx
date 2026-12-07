@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 
-const API_URL = "https://abrars-dine-server.vercel.app";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 const FALLBACK_IMAGE =
   "https://placehold.co/600x400/F5F1E8/174C3A?text=Abrars+Dine";

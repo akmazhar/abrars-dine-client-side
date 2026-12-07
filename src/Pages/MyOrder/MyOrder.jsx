@@ -15,7 +15,7 @@ import { AuthContext } from "../../AuthProvider/AuthProvider";
 import "./MyOrder.css";
 
 // Updated Vercel Backend API
-const API_URL = "https://abrars-dine-server.vercel.app";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 const MyOrder = () => {
   const { user, loading } = useContext(AuthContext);
