@@ -1,12 +1,10 @@
 import { useContext, useEffect, useRef, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
-
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { AuthContext } from "../../../../AuthProvider/AuthProvider";
 import Toast from "./../../../Toast/Toast";
 import Logo from "../Logo/Logo";
 
 import { TbUserCircle } from "react-icons/tb";
-
 import {
   FiMenu,
   FiX,
@@ -17,476 +15,470 @@ import {
   FiCoffee,
   FiUser,
   FiUserCheck,
+  FiCalendar,
+  FiClock,
 } from "react-icons/fi";
+
+/* Bangladesh Standard Time Clock */
+const BangladeshClock = ({ mobile = false }) => {
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setNow(new Date());
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  const date = new Intl.DateTimeFormat("en-GB", {
+    weekday: "long",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Dhaka",
+  }).format(now);
+
+  const time = new Intl.DateTimeFormat("en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true,
+    timeZone: "Asia/Dhaka",
+  }).format(now);
+
+  return (
+    <div
+      className={
+        mobile
+          ? "w-full rounded-xl border border-white/10 bg-white/5 p-4 text-center"
+          : "hidden 2xl:flex flex-col justify-center border-l border-white/15 pl-4 leading-tight"
+      }
+    >
+      <span className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[2px] text-[#e8c77d]">
+        <FiCalendar />
+        Today
+      </span>
+
+      <span className="whitespace-nowrap text-xs font-semibold text-white">
+        {date}
+      </span>
+
+      <span className="mt-1 flex items-center gap-1.5 whitespace-nowrap text-xs font-bold tabular-nums text-[#e8c77d]">
+        <FiClock />
+        {time}
+        <span className="text-[9px]">BDT</span>
+      </span>
+
+      {mobile && (
+        <p className="mt-1 text-[10px] text-white/50">
+          Bangladesh Standard Time (UTC+6)
+        </p>
+      )}
+    </div>
+  );
+};
 
 const Navbar = () => {
   const { user, logOut } = useContext(AuthContext);
+  const location = useLocation();
 
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [loggingOut, setLoggingOut] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const profileRef = useRef(null);
 
-  // Close dropdown when clicking outside
+  const userName =
+    user?.displayName || user?.email?.split("@")[0] || "Food Lover";
+
+  const userPhoto = user?.photoURL;
+
+  /* Close profile dropdown on outside click */
   useEffect(() => {
-    const handleClickOutside = (event) => {
+    const handleOutsideClick = (event) => {
       if (profileRef.current && !profileRef.current.contains(event.target)) {
         setProfileOpen(false);
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("mousedown", handleOutsideClick);
 
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("mousedown", handleOutsideClick);
     };
   }, []);
 
-  // Close menus on Escape key
+  /* Close menus with Escape and on resize */
   useEffect(() => {
-    const handleEscape = (event) => {
+    const handleKeyDown = (event) => {
       if (event.key === "Escape") {
-        setMobileMenuOpen(false);
         setProfileOpen(false);
-      }
-    };
-
-    document.addEventListener("keydown", handleEscape);
-
-    return () => {
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, []);
-
-  // Close menus when screen becomes desktop
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth >= 1024) {
         setMobileMenuOpen(false);
       }
     };
 
+    const handleResize = () => {
+      if (window.innerWidth >= 1280) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("resize", handleResize);
 
     return () => {
+      window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("resize", handleResize);
     };
   }, []);
 
-  // Close all menus
-  const closeMenu = () => {
-    setMobileMenuOpen(false);
+  /* Close menus after route changes */
+  useEffect(() => {
     setProfileOpen(false);
-  };
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
 
-  // Logout Handler
-  const handleLogout = async () => {
-    if (loggingOut) return;
+  /* Scroll to six Featured Items */
+  const handleMenuScroll = () => {
+    setProfileOpen(false);
+    setMobileMenuOpen(false);
 
-    setLoggingOut(true);
+    if (location.pathname === "/") {
+      const featuredMenu = document.getElementById("featured-menu");
 
-    try {
-      await logOut();
-
-      closeMenu();
-
-      Toast.success("Logged out successfully!");
-    } catch (error) {
-      console.error("Logout error:", error);
-
-      Toast.error?.("Unable to log out. Please try again.");
-    } finally {
-      setLoggingOut(false);
+      if (featuredMenu) {
+        featuredMenu.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      } else {
+        console.warn(
+          'Featured section not found. Add id="featured-menu" to Service.jsx.',
+        );
+      }
+    } else {
+      window.location.assign("/#featured-menu");
     }
   };
 
-  // Desktop Navigation Styling
-  const navLinkClass = ({ isActive }) =>
-    `group relative inline-flex items-center py-3 text-[13px] font-bold uppercase tracking-[0.09em] transition-all duration-300 xl:text-sm
-    ${isActive ? "text-[#E5BE79]" : "text-white/80 hover:text-[#E5BE79]"}
-    after:absolute after:bottom-1 after:left-0 after:h-[2px] after:rounded-full after:bg-[#D4A853] after:transition-all after:duration-300
-    ${isActive ? "after:w-full" : "after:w-0 group-hover:after:w-full"}`;
+  /* Logout */
+  const handleLogout = async () => {
+    try {
+      await logOut();
+      setProfileOpen(false);
+      setMobileMenuOpen(false);
+      Toast.success("Successfully logged out!");
+    } catch (error) {
+      console.error("Logout error:", error);
+      Toast.error("Logout failed. Please try again.");
+    }
+  };
 
-  // Mobile Navigation Styling
-  const mobileNavLinkClass = ({ isActive }) =>
-    `flex min-h-[50px] items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold tracking-wide transition-all duration-300
-    ${
-      isActive
-        ? "border border-[#D4A853]/20 bg-[#D4A853]/10 text-[#E5BE79]"
-        : "border border-transparent text-white/80 hover:border-[#D4A853]/20 hover:bg-white/[0.05] hover:text-[#E5BE79]"
+  /* Desktop navigation style */
+  const navLinkClass = ({ isActive }) =>
+    `relative whitespace-nowrap py-2 text-[13px] font-semibold transition-all duration-300 ${
+      isActive ? "text-[#e8c77d]" : "text-white/90 hover:text-[#e8c77d]"
     }`;
 
-  // Account Dropdown Styling
-  const accountLinkClass =
-    "group flex min-h-[46px] items-center gap-3 rounded-xl px-4 py-3 text-[13px] font-semibold tracking-wide text-white/80 transition-all duration-300 hover:bg-[#D4A853]/10 hover:text-[#E5BE79]";
-
-  // User Information
-  const userName = user?.displayName || "Food Lover";
-  const userEmail = user?.email || "";
-  const userPhoto = user?.photoURL;
-
-  // User Avatar
-  const UserAvatar = ({ size = "h-10 w-10", iconSize = "text-2xl" }) => (
-    <div
-      className={`${size} flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#D4A853]/40 bg-[#D4A853]/10`}
-    >
-      {userPhoto ? (
-        <img
-          src={userPhoto}
-          alt={userName}
-          className="h-full w-full object-cover"
-          referrerPolicy="no-referrer"
-        />
-      ) : (
-        <TbUserCircle className={`${iconSize} text-[#D4A853]`} />
-      )}
-    </div>
-  );
+  /* Account links */
+  const accountLinks = [
+    {
+      to: "/userProfile",
+      label: "My Profile",
+      icon: <FiUser />,
+    },
+    {
+      to: "/myAddedFood",
+      label: "My Added Food Items",
+      icon: <FiCoffee />,
+    },
+    {
+      to: "/addFood",
+      label: "Add a Food Item",
+      icon: <FiPlus />,
+    },
+    {
+      to: "/myOrder",
+      label: "My Ordered Food Items",
+      icon: <FiShoppingBag />,
+    },
+  ];
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-[#D4A853]/20 bg-[#10392C]/95 text-white shadow-[0_8px_35px_rgba(0,0,0,0.20)] backdrop-blur-2xl">
-      {/* Main Navigation */}
-      <nav className="mx-auto flex min-h-[76px] max-w-[1440px] items-center justify-between gap-5 px-4 py-3 sm:px-6 lg:min-h-[86px] lg:px-10 xl:px-14">
-        {/* Logo */}
-        <div onClick={closeMenu} className="flex shrink-0 items-center">
-          <Logo />
+    <header className="sticky top-0 z-50 w-full bg-[#10392c] shadow-lg shadow-black/10">
+      <nav className="mx-auto flex min-h-[82px] max-w-[1600px] items-center justify-between gap-5 px-4 py-3 sm:px-6 lg:px-8">
+        {/* LEFT: LOGO */}
+        <div className="flex shrink-0 items-center">
+          <Link
+            to="/"
+            aria-label="Abrar's Dine Home"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            <Logo />
+          </Link>
         </div>
 
-        {/* Desktop Navigation */}
-        <div className="hidden items-center gap-7 lg:flex xl:gap-10">
+        {/* RIGHT: DESKTOP NAVIGATION */}
+        <div className="hidden items-center justify-end gap-5 xl:flex 2xl:gap-6">
+          {/* Home */}
           <NavLink to="/" end className={navLinkClass}>
             Home
           </NavLink>
 
+          {/* Menu: Scroll to Featured Items */}
+          <button
+            type="button"
+            onClick={handleMenuScroll}
+            className="whitespace-nowrap py-2 text-[13px] font-semibold text-white/90 transition-colors hover:text-[#e8c77d]"
+          >
+            Menu
+          </button>
+
+          {/* All Food Items */}
           <NavLink to="/allFood" className={navLinkClass}>
             All Food Items
           </NavLink>
 
+          {/* Blog */}
           <NavLink to="/blog" className={navLinkClass}>
             Blog
           </NavLink>
+
+          {/* Bangladesh Live Clock */}
+          <BangladeshClock />
+
+          {/* Order Now */}
+          <Link
+            to="/allFood"
+            className="whitespace-nowrap rounded-full border border-[#e8c77d] bg-[#e8c77d] px-5 py-2.5 text-xs font-bold text-[#10392c] shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:border-white hover:bg-white"
+          >
+            Order Now
+          </Link>
+
+          {/* Account Dropdown */}
+          <div className="relative" ref={profileRef}>
+            <button
+              type="button"
+              onClick={() => setProfileOpen((prev) => !prev)}
+              aria-expanded={profileOpen}
+              aria-label="Open account menu"
+              className="flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-2 text-white transition-all hover:border-[#e8c77d]/60 hover:bg-white/15"
+            >
+              {userPhoto ? (
+                <img
+                  src={userPhoto}
+                  alt="User"
+                  className="h-7 w-7 rounded-full border border-[#e8c77d] object-cover"
+                />
+              ) : (
+                <TbUserCircle className="text-2xl text-[#e8c77d]" />
+              )}
+
+              <span className="max-w-[100px] truncate text-xs font-semibold">
+                {user ? userName : "Account"}
+              </span>
+
+              <FiChevronDown
+                className={`transition-transform duration-300 ${
+                  profileOpen ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            {profileOpen && (
+              <div className="absolute right-0 top-full mt-3 w-64 overflow-hidden rounded-xl border border-gray-100 bg-white py-2 shadow-2xl">
+                {user ? (
+                  <>
+                    <div className="border-b border-gray-100 px-4 py-3">
+                      <p className="truncate text-sm font-bold text-[#174c3a]">
+                        {userName}
+                      </p>
+                      <p className="mt-1 truncate text-xs text-gray-500">
+                        {user.email}
+                      </p>
+                    </div>
+
+                    {accountLinks.map((item) => (
+                      <Link
+                        key={item.to}
+                        to={item.to}
+                        onClick={() => setProfileOpen(false)}
+                        className="flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 transition-colors hover:bg-[#f5f1e8] hover:text-[#174c3a]"
+                      >
+                        <span className="text-base text-[#b58a42]">
+                          {item.icon}
+                        </span>
+                        {item.label}
+                      </Link>
+                    ))}
+
+                    <div className="mt-2 border-t border-gray-100 pt-2">
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="flex w-full items-center gap-3 px-4 py-3 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50"
+                      >
+                        <FiLogOut />
+                        Logout
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <Link
+                    to="/login"
+                    onClick={() => setProfileOpen(false)}
+                    className="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-[#174c3a] transition-colors hover:bg-[#f5f1e8]"
+                  >
+                    <FiUserCheck className="text-[#b58a42]" />
+                    Login to Your Account
+                  </Link>
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Desktop Actions */}
-        <div className="hidden items-center gap-3 lg:flex">
-          {/* User Login / Information */}
+        {/* MOBILE / TABLET MENU BUTTON */}
+        <div className="flex items-center gap-3 xl:hidden">
+          {user && (
+            <>
+              {userPhoto ? (
+                <img
+                  src={userPhoto}
+                  alt="User"
+                  className="h-8 w-8 rounded-full border-2 border-[#e8c77d] object-cover"
+                />
+              ) : (
+                <TbUserCircle className="text-3xl text-[#e8c77d]" />
+              )}
+            </>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileMenuOpen}
+            className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/20 text-xl text-white transition-colors hover:bg-white/10"
+          >
+            {mobileMenuOpen ? <FiX /> : <FiMenu />}
+          </button>
+        </div>
+      </nav>
+
+      {/* MOBILE / TABLET NAVIGATION */}
+      <div
+        className={`overflow-hidden border-t border-white/10 bg-[#10392c] transition-all duration-300 xl:hidden ${
+          mobileMenuOpen ? "max-h-[800px] opacity-100" : "max-h-0 opacity-0"
+        }`}
+        aria-hidden={!mobileMenuOpen}
+      >
+        <div className="space-y-1 px-5 pb-5 pt-3">
+          <NavLink
+            to="/"
+            end
+            onClick={() => setMobileMenuOpen(false)}
+            className={({ isActive }) =>
+              `block rounded-lg px-4 py-3 text-sm font-semibold ${
+                isActive
+                  ? "bg-white/10 text-[#e8c77d]"
+                  : "text-white hover:bg-white/10 hover:text-[#e8c77d]"
+              }`
+            }
+          >
+            Home
+          </NavLink>
+
+          <button
+            type="button"
+            onClick={handleMenuScroll}
+            className="block w-full rounded-lg px-4 py-3 text-left text-sm font-semibold text-white transition-colors hover:bg-white/10 hover:text-[#e8c77d]"
+          >
+            Menu
+          </button>
+
+          <NavLink
+            to="/allFood"
+            onClick={() => setMobileMenuOpen(false)}
+            className={({ isActive }) =>
+              `block rounded-lg px-4 py-3 text-sm font-semibold ${
+                isActive
+                  ? "bg-white/10 text-[#e8c77d]"
+                  : "text-white hover:bg-white/10 hover:text-[#e8c77d]"
+              }`
+            }
+          >
+            All Food Items
+          </NavLink>
+
+          <NavLink
+            to="/blog"
+            onClick={() => setMobileMenuOpen(false)}
+            className={({ isActive }) =>
+              `block rounded-lg px-4 py-3 text-sm font-semibold ${
+                isActive
+                  ? "bg-white/10 text-[#e8c77d]"
+                  : "text-white hover:bg-white/10 hover:text-[#e8c77d]"
+              }`
+            }
+          >
+            Blog
+          </NavLink>
+
+          {/* Bangladesh Live Clock */}
+          <div className="py-3">
+            <BangladeshClock mobile />
+          </div>
+
+          {/* Order Now */}
+          <Link
+            to="/allFood"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block rounded-full bg-[#e8c77d] px-5 py-3 text-center text-sm font-bold text-[#10392c] transition-colors hover:bg-white"
+          >
+            Order Now
+          </Link>
+
+          {/* Account Links */}
           {user ? (
-            <div className="flex items-center gap-3">
-              <div className="flex max-w-[210px] items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.05] py-1.5 pl-1.5 pr-4 transition-all duration-300 hover:border-[#D4A853]/40">
-                <UserAvatar size="h-10 w-10" iconSize="text-xl" />
+            <>
+              <div className="mt-3 border-t border-white/10 pt-3">
+                <p className="px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#e8c77d]">
+                  My Account
+                </p>
 
-                <div className="min-w-0">
-                  <p className="truncate text-[13px] font-bold text-white">
-                    {userName}
-                  </p>
-
-                  <p className="mt-0.5 text-[11px] font-medium tracking-wide text-white/50">
-                    Welcome back
-                  </p>
-                </div>
+                {accountLinks.map((item) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm text-white transition-colors hover:bg-white/10 hover:text-[#e8c77d]"
+                  >
+                    <span className="text-[#e8c77d]">{item.icon}</span>
+                    {item.label}
+                  </Link>
+                ))}
               </div>
 
               <button
                 type="button"
                 onClick={handleLogout}
-                disabled={loggingOut}
-                className="group inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-[#D4A853]/50 px-5 text-xs font-extrabold uppercase tracking-[0.11em] text-[#E5BE79] transition-all duration-300 hover:border-[#D4A853] hover:bg-[#D4A853] hover:text-[#10392C] disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-2 flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold text-red-300 transition-colors hover:bg-red-500/10"
               >
-                <FiLogOut className="text-base transition-transform duration-300 group-hover:-translate-x-1" />
-
-                {loggingOut ? "Logging out..." : "Logout"}
+                <FiLogOut />
+                Logout
               </button>
-            </div>
+            </>
           ) : (
             <Link
               to="/login"
-              className="group inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#D4A853] to-[#E8C47F] px-6 text-xs font-extrabold uppercase tracking-[0.12em] text-[#10392C] shadow-[0_5px_20px_rgba(212,168,83,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_8px_25px_rgba(212,168,83,0.32)]"
+              onClick={() => setMobileMenuOpen(false)}
+              className="mt-3 flex items-center justify-center gap-2 rounded-lg border border-[#e8c77d]/50 px-4 py-3 text-sm font-semibold text-[#e8c77d] transition-colors hover:bg-white/10"
             >
-              <FiUser className="text-base transition-transform group-hover:scale-110" />
+              <FiUserCheck />
               Login
             </Link>
           )}
-
-          {/* Profile Dropdown */}
-          <div className="relative" ref={profileRef}>
-            <button
-              type="button"
-              onClick={() => setProfileOpen((prev) => !prev)}
-              aria-label="Open account menu"
-              aria-expanded={profileOpen}
-              aria-haspopup="true"
-              className={`flex h-11 w-11 items-center justify-center rounded-full border transition-all duration-300 ${
-                profileOpen
-                  ? "border-[#D4A853] bg-[#D4A853] text-[#10392C] shadow-[0_0_20px_rgba(212,168,83,0.25)]"
-                  : "border-[#D4A853]/40 bg-white/[0.04] text-[#D4A853] hover:border-[#D4A853] hover:bg-[#D4A853] hover:text-[#10392C]"
-              }`}
-            >
-              <TbUserCircle className="text-[27px]" />
-            </button>
-
-            {/* Dropdown */}
-            {profileOpen && (
-              <div className="absolute right-0 top-[58px] z-[60] w-[300px] origin-top-right animate-in fade-in slide-in-from-top-2 duration-200 overflow-hidden rounded-2xl border border-[#D4A853]/25 bg-[#123B2E] shadow-[0_20px_60px_rgba(0,0,0,0.45)]">
-                {/* Dropdown Header */}
-                <div className="relative overflow-hidden border-b border-white/10 bg-gradient-to-br from-[#D4A853]/15 to-transparent px-5 py-5">
-                  <div className="absolute -right-8 -top-10 h-28 w-28 rounded-full bg-[#D4A853]/10 blur-2xl" />
-
-                  <div className="relative flex items-center gap-3">
-                    <UserAvatar size="h-12 w-12" iconSize="text-3xl" />
-
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-bold tracking-wide text-white">
-                        {user ? userName : "Welcome, Food Lover"}
-                      </p>
-
-                      <p className="mt-1 truncate text-xs font-medium text-white/55">
-                        {userEmail || "Discover delicious experiences"}
-                      </p>
-                    </div>
-                  </div>
-
-                  {user && (
-                    <div className="mt-4 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[#D4A853]">
-                      <FiUserCheck className="text-sm" />
-                      Account Active
-                    </div>
-                  )}
-                </div>
-
-                {/* Account Links */}
-                <div className="space-y-1.5 p-3">
-                  {user && (
-                    <Link
-                      to="/userProfile"
-                      onClick={closeMenu}
-                      className={accountLinkClass}
-                    >
-                      <FiUser className="text-lg text-[#D4A853]" />
-                      My Profile
-                    </Link>
-                  )}
-
-                  {user && (
-                    <>
-                      <Link
-                        to="/myAddedFood"
-                        onClick={closeMenu}
-                        className={accountLinkClass}
-                      >
-                        <FiCoffee className="text-lg text-[#D4A853]" />
-                        My Added Food Items
-                      </Link>
-
-                      <Link
-                        to="/addFood"
-                        onClick={closeMenu}
-                        className={accountLinkClass}
-                      >
-                        <FiPlus className="text-lg text-[#D4A853]" />
-                        Add a Food Item
-                      </Link>
-
-                      <Link
-                        to="/myOrder"
-                        onClick={closeMenu}
-                        className={accountLinkClass}
-                      >
-                        <FiShoppingBag className="text-lg text-[#D4A853]" />
-                        My Ordered Food Items
-                      </Link>
-                    </>
-                  )}
-                </div>
-
-                {/* Dropdown Footer */}
-                <div className="border-t border-white/10 p-3">
-                  {user ? (
-                    <button
-                      type="button"
-                      onClick={handleLogout}
-                      disabled={loggingOut}
-                      className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-red-400/25 bg-red-500/[0.07] px-4 py-3 text-[13px] font-bold text-red-300 transition-all duration-300 hover:border-red-500 hover:bg-red-500 hover:text-white disabled:opacity-50"
-                    >
-                      <FiLogOut className="text-base" />
-                      {loggingOut ? "Logging out..." : "Logout"}
-                    </button>
-                  ) : (
-                    <Link
-                      to="/login"
-                      onClick={closeMenu}
-                      className="flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#D4A853] to-[#E8C47F] px-4 py-3 text-[13px] font-bold text-[#10392C] transition-all duration-300 hover:shadow-lg"
-                    >
-                      <FiUser />
-                      Login to Your Account
-                    </Link>
-                  )}
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Mobile Menu Button */}
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen((prev) => !prev)}
-          aria-label={
-            mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"
-          }
-          aria-expanded={mobileMenuOpen}
-          aria-controls="mobile-navigation"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#D4A853]/40 bg-[#D4A853]/10 text-[#E5BE79] transition-all duration-300 hover:bg-[#D4A853] hover:text-[#10392C] lg:hidden"
-        >
-          {mobileMenuOpen ? (
-            <FiX className="text-[23px]" />
-          ) : (
-            <FiMenu className="text-[23px]" />
-          )}
-        </button>
-      </nav>
-
-      {/* Mobile Navigation */}
-      <div
-        id="mobile-navigation"
-        className={`overflow-hidden border-t border-[#D4A853]/15 bg-[#10392C] transition-[max-height,opacity] duration-300 ease-in-out lg:hidden ${
-          mobileMenuOpen ? "max-h-[850px] opacity-100" : "max-h-0 opacity-0"
-        }`}
-        aria-hidden={!mobileMenuOpen}
-      >
-        <div className="mx-auto max-w-7xl space-y-5 px-4 py-5 sm:px-6">
-          {/* Mobile Navigation Links */}
-          <div className="space-y-1.5">
-            <NavLink
-              to="/"
-              end
-              onClick={closeMenu}
-              className={mobileNavLinkClass}
-            >
-              <span>Home</span>
-              <FiChevronDown className="rotate-[-90deg] text-sm opacity-50" />
-            </NavLink>
-
-            <NavLink
-              to="/allFood"
-              onClick={closeMenu}
-              className={mobileNavLinkClass}
-            >
-              <span>All Food Items</span>
-              <FiChevronDown className="rotate-[-90deg] text-sm opacity-50" />
-            </NavLink>
-
-            <NavLink
-              to="/blog"
-              onClick={closeMenu}
-              className={mobileNavLinkClass}
-            >
-              <span>Blog</span>
-              <FiChevronDown className="rotate-[-90deg] text-sm opacity-50" />
-            </NavLink>
-          </div>
-
-          {/* Mobile Account Section */}
-          <div className="border-t border-white/10 pt-5">
-            {/* User Information */}
-            {user && (
-              <div className="mb-5 flex items-center gap-3 rounded-2xl border border-[#D4A853]/20 bg-white/[0.04] p-4">
-                <UserAvatar size="h-12 w-12" iconSize="text-3xl" />
-
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-bold tracking-wide text-white">
-                    {userName}
-                  </p>
-
-                  <p className="mt-1 truncate text-xs font-medium text-white/55">
-                    {userEmail}
-                  </p>
-                </div>
-
-                <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.6)]" />
-              </div>
-            )}
-
-            {/* Mobile Account Links */}
-            <p className="mb-3 px-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#D4A853]/75">
-              {user ? "My Account" : "Explore Your Account"}
-            </p>
-
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {user && (
-                <Link
-                  to="/userProfile"
-                  onClick={closeMenu}
-                  className="flex min-h-[50px] items-center gap-3 rounded-xl border border-white/10 bg-white/[0.035] px-4 py-3 text-sm font-semibold text-white/80 transition-all hover:border-[#D4A853]/40 hover:text-[#E5BE79]"
-                >
-                  <FiUser className="text-base text-[#D4A853]" />
-                  My Profile
-                </Link>
-              )}
-
-              {user && (
-                <>
-                  <Link
-                    to="/myAddedFood"
-                    onClick={closeMenu}
-                    className="flex min-h-[50px] items-center gap-3 rounded-xl border border-white/10 bg-white/[0.035] px-4 py-3 text-sm font-semibold text-white/80 transition-all hover:border-[#D4A853]/40 hover:text-[#E5BE79]"
-                  >
-                    <FiCoffee className="text-base text-[#D4A853]" />
-                    My Added Food
-                  </Link>
-
-                  <Link
-                    to="/addFood"
-                    onClick={closeMenu}
-                    className="flex min-h-[50px] items-center gap-3 rounded-xl border border-white/10 bg-white/[0.035] px-4 py-3 text-sm font-semibold text-white/80 transition-all hover:border-[#D4A853]/40 hover:text-[#E5BE79]"
-                  >
-                    <FiPlus className="text-base text-[#D4A853]" />
-                    Add Food Item
-                  </Link>
-
-                  <Link
-                    to="/myOrder"
-                    onClick={closeMenu}
-                    className="flex min-h-[50px] items-center gap-3 rounded-xl border border-white/10 bg-white/[0.035] px-4 py-3 text-sm font-semibold text-white/80 transition-all hover:border-[#D4A853]/40 hover:text-[#E5BE79]"
-                  >
-                    <FiShoppingBag className="text-base text-[#D4A853]" />
-                    My Orders
-                  </Link>
-                </>
-              )}
-            </div>
-
-            {/* Mobile Login / Logout */}
-            <div className="mt-5">
-              {user ? (
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  disabled={loggingOut}
-                  className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl border border-red-400/30 bg-red-500/[0.07] px-6 py-3 text-xs font-bold uppercase tracking-[0.12em] text-red-300 transition-all duration-300 hover:border-red-500 hover:bg-red-500 hover:text-white disabled:opacity-50"
-                >
-                  <FiLogOut className="text-base" />
-                  {loggingOut ? "Logging out..." : "Logout"}
-                </button>
-              ) : (
-                <Link
-                  to="/login"
-                  onClick={closeMenu}
-                  className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#D4A853] to-[#E8C47F] px-6 py-3 text-xs font-extrabold uppercase tracking-[0.12em] text-[#10392C] shadow-lg transition-all duration-300 hover:shadow-[0_5px_25px_rgba(212,168,83,0.25)]"
-                >
-                  <FiUser className="text-base" />
-                  Login to Your Account
-                </Link>
-              )}
-            </div>
-          </div>
-
-          {/* Mobile Footer */}
-          <div className="border-t border-white/10 pt-4 text-center">
-            <p className="text-[11px] font-medium tracking-wide text-white/40">
-              © {new Date().getFullYear()} Abrar's Dine. All rights reserved.
-            </p>
-          </div>
         </div>
       </div>
     </header>

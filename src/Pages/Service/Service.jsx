@@ -2,6 +2,14 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import FoodCard from "../FoodCard/FoodCard";
 
+import {
+  FiArrowRight,
+  FiRefreshCw,
+  FiAlertCircle,
+  FiCoffee,
+  FiCheckCircle,
+} from "react-icons/fi";
+
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 const Service = () => {
@@ -55,104 +63,121 @@ const Service = () => {
 
   // Loading Skeleton
   const SkeletonCard = () => (
-    <div className="overflow-hidden rounded-[28px] border border-[#D4A853]/20 bg-white p-4 shadow-sm">
-      <div className="h-60 animate-pulse rounded-2xl bg-[#E5E9E1] sm:h-64" />
+    <div className="overflow-hidden rounded-[26px] border border-orange-100 bg-white p-4 shadow-sm">
+      <div className="h-60 animate-pulse rounded-[20px] bg-orange-50 sm:h-64" />
 
       <div className="px-2 pb-2 pt-5">
-        <div className="h-6 w-3/4 animate-pulse rounded-lg bg-[#E5E9E1]" />
-        <div className="mt-4 h-3 w-1/2 animate-pulse rounded bg-[#E5E9E1]" />
-        <div className="mt-5 h-4 w-full animate-pulse rounded bg-[#E5E9E1]" />
-        <div className="mt-3 h-4 w-2/3 animate-pulse rounded bg-[#E5E9E1]" />
-        <div className="mt-7 h-12 w-full animate-pulse rounded-2xl bg-[#E5E9E1]" />
+        <div className="h-6 w-3/4 animate-pulse rounded-lg bg-orange-100" />
+        <div className="mt-4 h-3 w-1/2 animate-pulse rounded bg-orange-50" />
+        <div className="mt-5 h-4 w-full animate-pulse rounded bg-orange-50" />
+        <div className="mt-3 h-4 w-2/3 animate-pulse rounded bg-orange-50" />
+        <div className="mt-7 h-12 w-full animate-pulse rounded-xl bg-orange-100" />
       </div>
     </div>
   );
 
   return (
-    <section className="overflow-hidden bg-[#F5F1E8] py-16 sm:py-20 lg:py-24">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        {/* Section Heading */}
-        <div className="mx-auto mb-14 max-w-3xl text-center">
-          <div className="mb-5 flex items-center justify-center gap-3">
-            <span className="h-[2px] w-10 bg-[#B58A42]" />
+    <section
+      id="featured-menu"
+      className="relative overflow-hidden bg-[#FFF9F0] py-16 sm:py-20 lg:py-24"
+    >
+      {/* Background Decorations */}
 
-            <span className="text-[10px] font-extrabold uppercase tracking-[0.3em] text-[#174C3A] sm:text-xs">
-              Discover Our Collection
+      <div className="pointer-events-none absolute -left-32 top-32 h-80 w-80 rounded-full bg-orange-200/20 blur-3xl" />
+
+      <div className="pointer-events-none absolute -right-32 bottom-20 h-96 w-96 rounded-full bg-amber-200/20 blur-3xl" />
+
+      <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
+        {/* =====================================
+            PREMIUM SECTION HEADING
+        ===================================== */}
+
+        <div className="mx-auto mb-14 max-w-4xl text-center">
+          {/* Eyebrow Label */}
+
+          <div className="mb-6 inline-flex items-center gap-3 rounded-full border border-[#F2D9B5] bg-white/80 px-5 py-2.5 shadow-sm backdrop-blur-sm">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FFF0D9] text-[#D97706]">
+              <FiCoffee size={15} />
             </span>
 
-            <span className="h-[2px] w-10 bg-[#B58A42]" />
+            <span className="text-[10px] font-extrabold uppercase tracking-[0.24em] text-[#A76519] sm:text-xs">
+              Discover Our Collection
+            </span>
           </div>
 
-          <h2 className="font-serif text-3xl font-bold leading-tight text-[#24382E] sm:text-4xl md:text-5xl lg:text-6xl">
+          {/* Main Heading */}
+
+          <h2 className="font-serif text-[36px] font-bold leading-[1.15] tracking-[-0.035em] text-[#211D18] sm:text-5xl md:text-6xl lg:text-[68px]">
             Choose Your
-            <span className="mt-2 block text-[#174C3A]">
-              Mouth-Watering Delights
+            <span className="mt-2 block bg-gradient-to-r from-[#B45309] via-[#D97706] to-[#F59E0B] bg-clip-text pb-2 text-transparent">
+              Favourite Delights.
             </span>
           </h2>
 
-          <p className="mx-auto mt-6 max-w-2xl text-sm font-medium leading-7 text-[#68766C] sm:text-base sm:leading-8">
-            Explore an exceptional collection of delicious dishes, thoughtfully
-            prepared with fresh ingredients, authentic flavours and a passion
-            for unforgettable dining.
+          {/* Description */}
+
+          <p className="mx-auto mt-6 max-w-2xl text-[14px] font-normal leading-[1.9] tracking-[0.01em] text-[#777064] sm:mt-7 sm:text-base sm:leading-8">
+            Discover a delightful collection of delicious dishes at{" "}
+            <span className="font-semibold text-[#44382B]">Abrar's Dine.</span>{" "}
+            Explore our featured selections and find something special for your
+            next dining experience.
           </p>
 
-          <div className="mx-auto mt-7 flex items-center justify-center gap-2">
-            <span className="h-1 w-1 rounded-full bg-[#B58A42]" />
-            <span className="h-[2px] w-16 bg-[#B58A42]" />
-            <span className="h-2 w-2 rotate-45 bg-[#174C3A]" />
-            <span className="h-[2px] w-16 bg-[#B58A42]" />
-            <span className="h-1 w-1 rounded-full bg-[#B58A42]" />
+          {/* Decorative Divider */}
+
+          <div className="mx-auto mt-9 flex items-center justify-center gap-3">
+            <span className="h-px w-12 bg-gradient-to-r from-transparent to-[#E9B66F] sm:w-20" />
+
+            <span className="flex h-8 w-8 rotate-45 items-center justify-center rounded-lg border border-[#E9B66F] bg-white shadow-sm">
+              <span className="-rotate-45 text-sm text-[#D97706]">✦</span>
+            </span>
+
+            <span className="h-px w-12 bg-gradient-to-l from-transparent to-[#E9B66F] sm:w-20" />
           </div>
         </div>
 
-        {/* Collection Header */}
-        <div className="mb-8 flex flex-col gap-4 border-b border-[#174C3A]/15 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        {/* =====================================
+            FEATURED COLLECTION HEADER
+        ===================================== */}
+
+        <div className="mb-8 flex flex-col gap-5 border-b border-orange-200/70 pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#B58A42] sm:text-xs">
-              Our Special Selection
+            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#D97706]">
+              Specially Selected
             </p>
 
-            <h3 className="mt-2 font-serif text-2xl font-bold text-[#24382E] sm:text-3xl">
+            <h3 className="mt-2 font-serif text-2xl font-bold text-[#25231F] sm:text-3xl">
               Featured Food Items
             </h3>
 
-            <p className="mt-2 text-sm text-[#68766C]">
-              Handpicked favourites for an unforgettable dining experience.
+            <p className="mt-2 text-sm leading-6 text-gray-500">
+              Explore our delicious selection of featured dishes.
             </p>
           </div>
 
           {/* Food Counter */}
-          <div className="inline-flex w-fit items-center gap-3 rounded-2xl border border-[#D4A853]/30 bg-white px-5 py-3 shadow-sm">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#174C3A]/10 text-[#174C3A]">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth="1.8"
-                stroke="currentColor"
-                className="h-5 w-5"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M3 3h18v18H3zM3 9h18M9 21V9"
-                />
-              </svg>
+
+          <div className="inline-flex w-fit items-center gap-3 rounded-2xl border border-orange-100 bg-white px-5 py-3 shadow-sm">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-[#D97706]">
+              <FiCoffee size={21} />
             </span>
 
             <div>
-              <p className="text-lg font-extrabold leading-none text-[#174C3A]">
+              <p className="text-xl font-extrabold leading-none text-[#25231F]">
                 {loading ? "..." : service.length}
               </p>
 
-              <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-[#8A958C]">
-                Featured Items
+              <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                Available Items
               </p>
             </div>
           </div>
         </div>
 
-        {/* Loading State */}
+        {/* =====================================
+            LOADING STATE
+        ===================================== */}
+
         {loading && (
           <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3 xl:gap-8">
             {Array.from({ length: 6 }).map((_, index) => (
@@ -161,31 +186,21 @@ const Service = () => {
           </div>
         )}
 
-        {/* Error State */}
+        {/* =====================================
+            ERROR STATE
+        ===================================== */}
+
         {!loading && error && (
-          <div className="mx-auto max-w-xl rounded-[28px] border border-red-200 bg-white px-6 py-12 text-center shadow-[0_12px_35px_rgba(36,56,46,0.06)] sm:px-10">
+          <div className="mx-auto max-w-xl rounded-[28px] border border-red-100 bg-white px-6 py-12 text-center shadow-lg shadow-red-900/5 sm:px-10">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50 text-red-500">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth="1.8"
-                stroke="currentColor"
-                className="h-8 w-8"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M12 9v4m0 4h.01M10.3 3.8 1.8 18.5a1.5 1.5 0 0 0 1.3 2.2h17.8a1.5 1.5 0 0 0 1.3-2.2L13.7 3.8a1.9 1.9 0 0 0-3.4 0Z"
-                />
-              </svg>
+              <FiAlertCircle size={30} />
             </div>
 
-            <h3 className="mt-6 font-serif text-2xl font-bold text-[#24382E]">
+            <h3 className="mt-6 font-serif text-2xl font-bold text-[#25231F]">
               Unable to Load Food Items
             </h3>
 
-            <p className="mx-auto mt-3 max-w-sm text-sm leading-7 text-[#68766C]">
+            <p className="mx-auto mt-3 max-w-sm text-sm leading-7 text-gray-500">
               We are having trouble connecting to our restaurant server. Please
               try again in a moment.
             </p>
@@ -193,77 +208,78 @@ const Service = () => {
             <button
               type="button"
               onClick={() => setRetry((prev) => prev + 1)}
-              className="group mt-7 inline-flex items-center justify-center gap-3 rounded-full bg-[#174C3A] px-9 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#174C3A]/20 transition-all duration-300 hover:-translate-y-1 hover:bg-[#216448] hover:shadow-xl active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-[#D4A853] focus:ring-offset-2"
+              className="mt-7 inline-flex items-center gap-3 rounded-full bg-[#D97706] px-8 py-3.5 text-sm font-bold text-white shadow-lg shadow-orange-200 transition duration-300 hover:-translate-y-1 hover:bg-[#B45309] focus:outline-none focus:ring-2 focus:ring-orange-400 focus:ring-offset-2"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth="2"
-                stroke="currentColor"
-                className="h-4 w-4 transition-transform duration-500 group-hover:rotate-180"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M4 4v5h5M20 20v-5h-5M5.6 9A7 7 0 0 1 18 6l2 3M18.4 15A7 7 0 0 1 6 18l-2-3"
-                />
-              </svg>
+              <FiRefreshCw />
               Try Again
             </button>
           </div>
         )}
 
-        {/* Empty State */}
+        {/* =====================================
+            EMPTY STATE
+        ===================================== */}
+
         {!loading && !error && service.length === 0 && (
-          <div className="rounded-[28px] border border-[#D4A853]/25 bg-white px-6 py-14 text-center shadow-sm">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F5F1E8] text-3xl">
-              🍽️
+          <div className="rounded-[28px] border border-orange-100 bg-white px-6 py-14 text-center shadow-sm">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-50 text-[#D97706]">
+              <FiCoffee size={30} />
             </div>
 
-            <h3 className="mt-5 font-serif text-2xl font-bold text-[#24382E]">
+            <h3 className="mt-5 font-serif text-2xl font-bold text-[#25231F]">
               No Food Items Available
             </h3>
 
-            <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-[#68766C]">
-              Our delicious collection is being updated. Please visit us again
-              soon to explore our latest selections.
+            <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-gray-500">
+              Our food collection is currently being updated. Please visit us
+              again soon.
             </p>
           </div>
         )}
 
-        {/* Food Cards */}
+        {/* =====================================
+            FEATURED FOOD CARDS
+        ===================================== */}
+
         {!loading && !error && service.length > 0 && (
           <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3 xl:gap-8">
             {service.map((item, index) => (
-              <FoodCard
+              <div
                 key={item?._id || `featured-food-${index}`}
-                service={item}
-              />
+                className="transition duration-300 hover:-translate-y-1"
+              >
+                <FoodCard service={item} />
+              </div>
             ))}
           </div>
         )}
 
-        {/* Explore All Foods Button */}
+        {/* =====================================
+            EXPLORE ALL FOODS BUTTON
+        ===================================== */}
+
         {!loading && !error && (
           <div className="mt-14 flex justify-center">
             <Link
               to="/allFood"
-              className="group inline-flex items-center justify-center gap-4 rounded-full bg-gradient-to-r from-[#174C3A] to-[#216448] px-9 py-4 text-xs font-extrabold uppercase tracking-[0.16em] text-white shadow-[0_8px_25px_rgba(23,76,58,0.2)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_14px_35px_rgba(23,76,58,0.3)] active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-[#D4A853] focus:ring-offset-2 sm:px-12 sm:py-5"
+              className="group inline-flex items-center justify-center gap-4 rounded-full bg-[#D97706] px-9 py-4 text-xs font-extrabold uppercase tracking-[0.15em] text-white shadow-lg shadow-orange-200 transition duration-300 hover:-translate-y-1 hover:bg-[#B45309] hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-orange-400 focus:ring-offset-2 sm:px-12 sm:py-5"
             >
               <span>Explore All Foods</span>
 
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 transition-all duration-300 group-hover:translate-x-1 group-hover:bg-[#D4A853] group-hover:text-[#24382E]">
-                →
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 transition duration-300 group-hover:translate-x-1 group-hover:bg-white group-hover:text-[#D97706]">
+                <FiArrowRight size={18} />
               </span>
             </Link>
           </div>
         )}
       </div>
 
-      {/* Premium Restaurant Video Section */}
-      <div className="mx-auto mt-24 max-w-7xl px-5 sm:px-8">
-        <div className="group relative overflow-hidden rounded-[28px] bg-[#174C3A] shadow-[0_20px_60px_rgba(23,76,58,0.15)] sm:rounded-[36px]">
+      {/* =====================================
+          RESTAURANT VIDEO SECTION
+      ===================================== */}
+
+      <div className="mx-auto mt-20 max-w-7xl px-5 sm:px-8 lg:mt-24">
+        <div className="group relative overflow-hidden rounded-[28px] bg-[#25231F] shadow-2xl shadow-orange-900/10 sm:rounded-[36px]">
           <video
             autoPlay
             muted
@@ -278,43 +294,53 @@ const Service = () => {
           </video>
 
           {/* Video Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#123A2D]/95 via-[#174C3A]/70 to-[#174C3A]/15" />
 
-          {/* Gold Decorative Border */}
-          <div className="pointer-events-none absolute inset-4 rounded-[22px] border border-white/15 sm:inset-6 sm:rounded-[28px]" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#211B15]/95 via-[#25231F]/75 to-[#25231F]/20" />
+
+          {/* Decorative Border */}
+
+          <div className="pointer-events-none absolute inset-4 rounded-[22px] border border-white/20 sm:inset-6 sm:rounded-[28px]" />
 
           {/* Video Content */}
+
           <div className="absolute inset-0 flex items-center px-8 sm:px-14 lg:px-20">
             <div className="max-w-2xl">
               <div className="mb-5 flex items-center gap-3">
-                <span className="h-[2px] w-10 bg-[#D4A853]" />
+                <span className="h-[2px] w-10 bg-[#F59E0B]" />
 
-                <span className="text-[10px] font-extrabold uppercase tracking-[0.3em] text-[#F1D69A] sm:text-xs">
+                <span className="text-[10px] font-extrabold uppercase tracking-[0.3em] text-orange-200 sm:text-xs">
                   The Abrar's Dine Experience
                 </span>
               </div>
 
               <h2 className="font-serif text-3xl font-bold leading-tight text-white sm:text-4xl md:text-5xl lg:text-6xl">
                 Where Every Meal
-                <span className="mt-2 block text-[#efa505]">
+                <span className="mt-2 block text-[#F59E0B]">
                   Becomes a Memory
                 </span>
               </h2>
 
               <p className="mt-5 max-w-lg text-sm leading-7 text-white/85 sm:text-base sm:leading-8">
-                Discover exceptional flavours, warm hospitality and
-                unforgettable moments. Welcome to the world of Abrar's Dine.
+                Discover delightful flavours and enjoy a memorable dining
+                experience. Welcome to the world of Abrar's Dine.
               </p>
 
-              <Link
-                to="/allFood"
-                className="group/button mt-8 inline-flex items-center gap-4 rounded-full bg-[#F5F1E8] px-8 py-4 text-xs font-extrabold uppercase tracking-[0.13em] text-[#174C3A] shadow-xl transition-all duration-300 hover:-translate-y-1 hover:bg-[#D4A853] hover:text-[#24382E] hover:shadow-2xl active:translate-y-0 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[#174C3A]"
-              >
-                Discover Our Menu
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#174C3A]/10 text-lg transition-all duration-300 group-hover/button:translate-x-1 group-hover/button:bg-[#174C3A] group-hover/button:text-white">
-                  →
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <Link
+                  to="/allFood"
+                  className="group/button inline-flex items-center gap-4 rounded-full bg-[#F59E0B] px-7 py-4 text-xs font-extrabold uppercase tracking-wider text-[#25231F] shadow-xl transition duration-300 hover:-translate-y-1 hover:bg-white focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-[#25231F]"
+                >
+                  Discover Our Menu
+                  <span className="transition-transform duration-300 group-hover/button:translate-x-1">
+                    <FiArrowRight size={18} />
+                  </span>
+                </Link>
+
+                <span className="inline-flex items-center gap-2 text-sm font-medium text-white/80">
+                  <FiCheckCircle className="text-orange-300" />
+                  Welcome to Abrar's Dine
                 </span>
-              </Link>
+              </div>
             </div>
           </div>
         </div>

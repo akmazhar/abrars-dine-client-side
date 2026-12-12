@@ -1,87 +1,342 @@
+/* =========================================
+   ABRAR'S DINE — GLOBAL STYLES
+   Tailwind CSS v3 Compatible
+========================================= */
+
+/* Google Fonts */
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700;800&display=swap");
+
+/* Tailwind CSS */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* =================================
-   Abrar's Dine - SweetAlert Toast
-================================= */
+/* =========================================
+   1. GLOBAL DESIGN TOKENS
+========================================= */
 
-.colored-toast {
-  padding: 18px 20px !important;
-  border: 1px solid #b58a42 !important;
-  border-radius: 16px !important;
-  background: linear-gradient(
-    135deg,
-    #10392c 0%,
-    #174c3a 60%,
-    #216448 100%
-  ) !important;
-  box-shadow: 0 12px 35px rgba(16, 57, 44, 0.25) !important;
-  backdrop-filter: blur(12px);
+:root {
+  font-family: "DM Sans", sans-serif;
+
+  color: #211d18;
+  background-color: #f8f5ec;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+
+  --color-primary: #211d18;
+  --color-secondary: #f59e0b;
+  --color-accent: #d97706;
+  --color-background: #f8f5ec;
+  --color-surface: #ffffff;
+
+  --font-body: "DM Sans", sans-serif;
+  --font-heading: "Playfair Display", serif;
 }
 
-/* Toast Title */
-.colored-toast .swal2-title {
-  color: #f1d69a !important;
-  font-family: Georgia, serif !important;
-  font-size: 16px !important;
-  font-weight: 800 !important;
-  letter-spacing: 0.3px;
-  line-height: 1.5 !important;
-}
+/* =========================================
+   2. TAILWIND BASE LAYER
+========================================= */
 
-/* Toast Description */
-.colored-toast .swal2-html-container {
-  color: #f5f1e8 !important;
-  font-size: 13px !important;
-  font-weight: 500 !important;
-  line-height: 1.7 !important;
-}
-
-/* Success Icon */
-.colored-toast .swal2-icon.swal2-success {
-  border-color: #d6b56d !important;
-  color: #d6b56d !important;
-}
-
-.colored-toast .swal2-icon.swal2-success [class^="swal2-success-line"] {
-  background-color: #d6b56d !important;
-}
-
-.colored-toast .swal2-icon.swal2-success .swal2-success-ring {
-  border-color: #d6b56d !important;
-}
-
-/* Timer Progress */
-.colored-toast .swal2-timer-progress-bar {
-  background: linear-gradient(90deg, #b58a42, #f1d69a) !important;
-  height: 4px !important;
-}
-
-/* Close Button */
-.colored-toast .swal2-close {
-  color: #f1d69a !important;
-  transition: all 0.3s ease;
-}
-
-.colored-toast .swal2-close:hover {
-  color: #ffffff !important;
-  transform: rotate(90deg);
-}
-
-/* Mobile Responsive */
-@media (max-width: 640px) {
-  .colored-toast {
-    width: calc(100% - 24px) !important;
-    padding: 15px !important;
-    margin: 12px !important;
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
   }
 
-  .colored-toast .swal2-title {
-    font-size: 14px !important;
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 90px;
+    -webkit-text-size-adjust: 100%;
   }
 
-  .colored-toast .swal2-html-container {
-    font-size: 12px !important;
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+
+    font-family: var(--font-body);
+    color: var(--color-primary);
+    background-color: var(--color-background);
+
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  img,
+  video,
+  svg {
+    max-width: 100%;
+  }
+
+  img {
+    display: block;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+  }
+
+  ::selection {
+    color: #ffffff;
+    background-color: #d97706;
+  }
+
+  :focus-visible {
+    outline: 2px solid #f59e0b;
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* =========================================
+   3. CUSTOM ANIMATIONS
+========================================= */
+
+@keyframes blink {
+  0% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+}
+
+.blinking-cursor {
+  font-weight: 100;
+  font-size: 1.2em;
+  color: currentColor;
+  animation: blink 1s infinite;
+}
+
+/* =========================================
+   4. PROGRESS
+========================================= */
+
+.progress {
+  vertical-align: baseline;
+}
+
+/* =========================================
+   5. GRADIENT UTILITIES
+========================================= */
+
+.black-gradient {
+  background: #000000;
+  background: linear-gradient(to right, #434343, #000000);
+}
+
+.violet-gradient {
+  background: #804dee;
+  background: linear-gradient(-90deg, #804dee 0%, rgba(60, 51, 80, 0) 100%);
+}
+
+.green-pink-gradient {
+  background: linear-gradient(90.13deg, #00cea8 1.9%, #bf61ff 97.5%);
+}
+
+.orange-text-gradient {
+  background: linear-gradient(to top, #f12711, #f5af19);
+
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.green-text-gradient {
+  background: linear-gradient(to top, #11998e, #38ef7d);
+
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.blue-text-gradient {
+  background: linear-gradient(to top, #2f80ed, #56ccf2);
+
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.pink-text-gradient {
+  background: linear-gradient(to top, #ec008c, #fc6767);
+
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* =========================================
+   6. HASH / ANCHOR SPACING
+========================================= */
+
+.hash-span {
+  display: block;
+  margin-top: -100px;
+  padding-bottom: 100px;
+}
+
+/* =========================================
+   7. CANVAS LOADER
+========================================= */
+
+.canvas-loader {
+  width: 1em;
+  height: 1em;
+
+  position: relative;
+
+  border-radius: 50%;
+
+  font-size: 10px;
+  text-indent: -9999em;
+
+  animation: mulShdSpin 1.1s infinite ease;
+
+  transform: translateZ(0);
+}
+
+@keyframes mulShdSpin {
+  0%,
+  100% {
+    box-shadow:
+      0em -2.6em 0em 0em #ffffff,
+      1.8em -1.8em 0 0em rgba(255, 255, 255, 0.2),
+      2.5em 0em 0 0em rgba(255, 255, 255, 0.2),
+      1.75em 1.75em 0 0em rgba(255, 255, 255, 0.2),
+      0em 2.5em 0 0em rgba(255, 255, 255, 0.2),
+      -1.8em 1.8em 0 0em rgba(255, 255, 255, 0.2),
+      -2.6em 0em 0 0em rgba(255, 255, 255, 0.5),
+      -1.8em -1.8em 0 0em rgba(255, 255, 255, 0.7);
+  }
+
+  12.5% {
+    box-shadow:
+      0em -2.6em 0em 0em rgba(255, 255, 255, 0.7),
+      1.8em -1.8em 0 0em #ffffff,
+      2.5em 0em 0 0em rgba(255, 255, 255, 0.2),
+      1.75em 1.75em 0 0em rgba(255, 255, 255, 0.2),
+      0em 2.5em 0 0em rgba(255, 255, 255, 0.2),
+      -1.8em 1.8em 0 0em rgba(255, 255, 255, 0.2),
+      -2.6em 0em 0 0em rgba(255, 255, 255, 0.2),
+      -1.8em -1.8em 0 0em rgba(255, 255, 255, 0.5);
+  }
+
+  25% {
+    box-shadow:
+      0em -2.6em 0em 0em rgba(255, 255, 255, 0.5),
+      1.8em -1.8em 0 0em rgba(255, 255, 255, 0.7),
+      2.5em 0em 0 0em #ffffff,
+      1.75em 1.75em 0 0em rgba(255, 255, 255, 0.2),
+      0em 2.5em 0 0em rgba(255, 255, 255, 0.2),
+      -1.8em 1.8em 0 0em rgba(255, 255, 255, 0.2),
+      -2.6em 0em 0 0em rgba(255, 255, 255, 0.2),
+      -1.8em -1.8em 0 0em rgba(255, 255, 255, 0.2);
+  }
+
+  37.5% {
+    box-shadow:
+      0em -2.6em 0em 0em rgba(255, 255, 255, 0.2),
+      1.8em -1.8em 0 0em rgba(255, 255, 255, 0.5),
+      2.5em 0em 0 0em rgba(255, 255, 255, 0.7),
+      1.75em 1.75em 0 0em #ffffff,
+      0em 2.5em 0 0em rgba(255, 255, 255, 0.2),
+      -1.8em 1.8em 0 0em rgba(255, 255, 255, 0.2),
+      -2.6em 0em 0 0em rgba(255, 255, 255, 0.2),
+      -1.8em -1.8em 0 0em rgba(255, 255, 255, 0.2);
+  }
+
+  50% {
+    box-shadow:
+      0em -2.6em 0em 0em rgba(255, 255, 255, 0.2),
+      1.8em -1.8em 0 0em rgba(255, 255, 255, 0.2),
+      2.5em 0em 0 0em rgba(255, 255, 255, 0.5),
+      1.75em 1.75em 0 0em rgba(255, 255, 255, 0.7),
+      0em 2.5em 0 0em #ffffff,
+      -1.8em 1.8em 0 0em rgba(255, 255, 255, 0.2),
+      -2.6em 0em 0 0em rgba(255, 255, 255, 0.2),
+      -1.8em -1.8em 0 0em rgba(255, 255, 255, 0.2);
+  }
+
+  62.5% {
+    box-shadow:
+      0em -2.6em 0em 0em rgba(255, 255, 255, 0.2),
+      1.8em -1.8em 0 0em rgba(255, 255, 255, 0.2),
+      2.5em 0em 0 0em rgba(255, 255, 255, 0.2),
+      1.75em 1.75em 0 0em rgba(255, 255, 255, 0.5),
+      0em 2.5em 0em 0em rgba(255, 255, 255, 0.7),
+      -1.8em 1.8em 0 0em #ffffff,
+      -2.6em 0em 0 0em rgba(255, 255, 255, 0.2),
+      -1.8em -1.8em 0 0em rgba(255, 255, 255, 0.2);
+  }
+
+  75% {
+    box-shadow:
+      0em -2.6em 0em 0em rgba(255, 255, 255, 0.2),
+      1.8em -1.8em 0 0em rgba(255, 255, 255, 0.2),
+      2.5em 0em 0 0em rgba(255, 255, 255, 0.2),
+      1.75em 1.75em 0 0em rgba(255, 255, 255, 0.2),
+      0em 2.5em 0em 0em rgba(255, 255, 255, 0.5),
+      -1.8em 1.8em 0 0em rgba(255, 255, 255, 0.7),
+      -2.6em 0em 0 0em #ffffff,
+      -1.8em -1.8em 0 0em rgba(255, 255, 255, 0.2);
+  }
+
+  87.5% {
+    box-shadow:
+      0em -2.6em 0em 0em rgba(255, 255, 255, 0.2),
+      1.8em -1.8em 0 0em rgba(255, 255, 255, 0.2),
+      2.5em 0em 0 0em rgba(255, 255, 255, 0.2),
+      1.75em 1.75em 0 0em rgba(255, 255, 255, 0.2),
+      0em 2.5em 0em 0em rgba(255, 255, 255, 0.2),
+      -1.8em 1.8em 0 0em rgba(255, 255, 255, 0.5),
+      -2.6em 0em 0 0em rgba(255, 255, 255, 0.7),
+      -1.8em -1.8em 0 0em #ffffff;
   }
 }

@@ -6,15 +6,23 @@ import Footer from "../Pages/Shared/Footer/Footer";
 const MainLayout = () => {
   return (
     <div className="flex min-h-screen flex-col bg-[#F5F1E8]">
-      {/* Website Header */}
+      {/* Skip Navigation - Accessibility */}
+      <a
+        href="#main-content"
+        className="sr-only z-[100] rounded-md bg-[#E8C77D] px-4 py-3 font-semibold text-[#10392C] focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >
+        Skip to main content
+      </a>
+
+      {/* Global Website Header */}
       <Navbar />
 
-      {/* Main Page Content */}
-      <main className="flex-grow">
+      {/* Dynamic Page Content */}
+      <div id="main-content" className="min-h-[60vh] flex-grow" tabIndex="-1">
         <Outlet />
-      </main>
+      </div>
 
-      {/* Website Footer */}
+      {/* Global Website Footer */}
       <Footer />
     </div>
   );

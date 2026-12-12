@@ -17,8 +17,10 @@ import AddFood from "./Pages/AddFood/AddFood";
 import UserProfile from "./Pages/UserProfile/UserProfile";
 import SearchFunctionality from "./Pages/SearchFunctionality/SearchFunctionality";
 
+/* API Configuration */
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
+/* Common API Loader */
 const fetchData = async (url, errorMessage) => {
   const response = await fetch(url);
 
@@ -32,16 +34,21 @@ const fetchData = async (url, errorMessage) => {
   return response.json();
 };
 
+/* Application Router */
 const router = createBrowserRouter([
   {
     path: "/",
     element: <MainLayout />,
     errorElement: <ErrorPage />,
+
     children: [
+      /* Homepage */
       {
         index: true,
         element: <Home />,
       },
+
+      /* Authentication */
       {
         path: "register",
         element: <Register />,
@@ -50,12 +57,16 @@ const router = createBrowserRouter([
         path: "login",
         element: <Login />,
       },
+
+      /* All Food Items */
       {
         path: "allFood",
         element: <AllFood />,
         loader: () =>
           fetchData(`${API_URL}/allfood`, "Failed to load food data"),
       },
+
+      /* Food Search */
       {
         path: "search",
         element: <SearchFunctionality />,
@@ -65,10 +76,14 @@ const router = createBrowserRouter([
             "Failed to load food data for search",
           ),
       },
+
+      /* Blog */
       {
         path: "blog",
         element: <Blog />,
       },
+
+      /* User Orders */
       {
         path: "myOrder",
         element: (
@@ -77,6 +92,8 @@ const router = createBrowserRouter([
           </PrivetRoute>
         ),
       },
+
+      /* User Profile */
       {
         path: "userProfile",
         element: (
@@ -85,6 +102,8 @@ const router = createBrowserRouter([
           </PrivetRoute>
         ),
       },
+
+      /* Update Food */
       {
         path: "UpdateFood/:id",
         element: (
@@ -98,6 +117,8 @@ const router = createBrowserRouter([
             "Failed to load food details",
           ),
       },
+
+      /* My Added Food */
       {
         path: "myAddedFood",
         element: (
@@ -106,10 +127,14 @@ const router = createBrowserRouter([
           </PrivetRoute>
         ),
       },
+
+      /* Food Details */
       {
         path: "details/:id",
         element: <Details />,
       },
+
+      /* Food Purchase */
       {
         path: "foodPurchase/:id",
         element: (
@@ -123,6 +148,8 @@ const router = createBrowserRouter([
             "Failed to load purchase details",
           ),
       },
+
+      /* Add Food */
       {
         path: "addFood",
         element: (
@@ -135,6 +162,7 @@ const router = createBrowserRouter([
   },
 ]);
 
+/* Main App */
 const App = () => {
   return (
     <RouterProvider
