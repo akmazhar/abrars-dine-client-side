@@ -161,7 +161,7 @@ const Banner = () => {
 
             <Link
               to="/allFood"
-              className="inline-flex items-center justify-center gap-3 rounded-2xl border border-orange-100 bg-white px-7 py-4 text-sm font-bold text-[#25241F] shadow-sm transition duration-300 hover:-translate-y-1 hover:border-orange-300 hover:shadow-md"
+              className="inline-flex items-center justify-center gap-3 rounded-2xl border border-orange-200 bg-white px-7 py-4 text-sm font-bold text-[#25241F] shadow-sm transition duration-300 hover:-translate-y-1 hover:border-orange-300 hover:shadow-md"
             >
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-orange-50 text-orange-500">
                 <FiTag />
@@ -173,7 +173,7 @@ const Banner = () => {
           {/* Highlights */}
           <div className="mt-9 grid max-w-xl grid-cols-3 gap-3 border-t border-[#E9E1D5] pt-7 sm:gap-6">
             <div>
-              <p className="font-serif text-2xl font-bold text-[#24231E] sm:text-3xl">
+              <p className="font-sans text-2xl font-bold text-[#24231E] sm:text-3xl">
                 Fresh
               </p>
               <p className="mt-1 text-xs text-[#77736B] sm:text-sm">
@@ -182,7 +182,7 @@ const Banner = () => {
             </div>
 
             <div className="border-x border-[#E9E1D5] px-4">
-              <p className="font-serif text-2xl font-bold text-[#24231E] sm:text-3xl">
+              <p className="font-sans text-2xl font-bold text-[#24231E] sm:text-3xl">
                 Tasty
                 <span className="ml-1 text-orange-400">★</span>
               </p>
@@ -192,7 +192,7 @@ const Banner = () => {
             </div>
 
             <div>
-              <p className="font-serif text-2xl font-bold text-[#18845A] sm:text-3xl">
+              <p className="font-sans  text-2xl font-bold text-[#18845A] sm:text-3xl">
                 Unique
               </p>
               <p className="mt-1 text-xs text-[#77736B] sm:text-sm">

@@ -79,7 +79,7 @@ const AllFood = () => {
 
               <h1 className="font-serif text-[clamp(2.8rem,6vw,5.7rem)] font-semibold leading-[1.05] tracking-[-0.045em] text-white">
                 Discover Our
-                <span className="mt-2 block italic font-medium text-[#E8C77D]">
+                <span className="mt-2 block font-sans font-normal text-[#E8C77D]">
                   Delicious Menu
                 </span>
               </h1>
@@ -160,11 +160,19 @@ const AllFood = () => {
               <div className="absolute -inset-3 rotate-2 rounded-[2rem] border border-[#E8C77D]/25 sm:-inset-4" />
 
               <div className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] border border-[#E8C77D]/30 bg-[#213B2D] shadow-[0_25px_70px_rgba(0,0,0,0.35)] sm:rounded-[2rem]">
-                <img
-                  src="https://i.ibb.co/KWCTq6Y/Food-Menu.png"
-                  alt="Delicious food collection at Abrar's Dine"
-                  className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
-                />
+                <video
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  className="add-food-video"
+                  aria-label="Restaurant food presentation"
+                >
+                  <source src="/add.mp4" type="video/mp4" />
+                  Your browser does not support the video tag.
+                </video>
+
+                <div className="add-food-hero-content"></div>
 
                 <div className="absolute inset-0 bg-gradient-to-t from-[#10251B]/70 via-transparent to-transparent" />
 

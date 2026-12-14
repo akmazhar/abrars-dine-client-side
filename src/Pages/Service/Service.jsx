@@ -109,7 +109,7 @@ const Service = () => {
 
           <h2 className="font-serif text-[36px] font-bold leading-[1.15] tracking-[-0.035em] text-[#211D18] sm:text-5xl md:text-6xl lg:text-[68px]">
             Choose Your
-            <span className="mt-2 block bg-gradient-to-r from-[#B45309] via-[#D97706] to-[#F59E0B] bg-clip-text pb-2 text-transparent">
+            <span className="font-sans mt-2 block bg-gradient-to-r from-[#B45309] via-[#D97706] to-[#F59E0B] bg-clip-text pb-2 text-transparent">
               Favourite Delights.
             </span>
           </h2>
@@ -295,11 +295,13 @@ const Service = () => {
 
           {/* Video Overlay */}
 
-          <div className="absolute inset-0 bg-gradient-to-r from-[#211B15]/95 via-[#25231F]/75 to-[#25231F]/20" />
+          {/*<div className="absolute inset-0 bg-gradient-to-r from-[#211B15]/95 via-[#25231F]/75 to-[#25231F]/20" /> */}
+
+          {/*  <div className="absolute inset-0 bg-gradient-to-r from-[#211B15]/70 via-[#25231F]/35 to-[#25231F]/5" /> */}
 
           {/* Decorative Border */}
 
-          <div className="pointer-events-none absolute inset-4 rounded-[22px] border border-white/20 sm:inset-6 sm:rounded-[28px]" />
+          <div className="pointer-events-none absolute inset-4 rounded-[22px] border border-white/90 sm:inset-6 sm:rounded-[28px]" />
 
           {/* Video Content */}
 
@@ -308,21 +310,21 @@ const Service = () => {
               <div className="mb-5 flex items-center gap-3">
                 <span className="h-[2px] w-10 bg-[#F59E0B]" />
 
-                <span className="text-[10px] font-extrabold uppercase tracking-[0.3em] text-orange-200 sm:text-xs">
+                <span className="text-[10px] font-extrabold uppercase tracking-[0.3em] text-pink-400 sm:text-xs">
                   The Abrar's Dine Experience
                 </span>
               </div>
 
-              <h2 className="font-serif text-3xl font-bold leading-tight text-white sm:text-4xl md:text-5xl lg:text-6xl">
+              <h2 className="font-serif text-3xl font-bold leading-tight text-green-800 sm:text-4xl md:text-5xl lg:text-6xl">
                 Where Every Meal
-                <span className="mt-2 block text-[#F59E0B]">
+                <span className="sm:text-3xl md:text-4xl lg:text-5xl mt-2 block  text-[#291a01]">
                   Becomes a Memory
                 </span>
               </h2>
 
-              <p className="mt-5 max-w-lg text-sm leading-7 text-white/85 sm:text-base sm:leading-8">
+              <p className="mt-5 max-w-lg text-justify leading-7 text-[#5de3e7] sm:text-base sm:leading-8">
                 Discover delightful flavours and enjoy a memorable dining
-                experience. Welcome to the world of Abrar's Dine.
+                experience.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -336,8 +338,8 @@ const Service = () => {
                   </span>
                 </Link>
 
-                <span className="inline-flex items-center gap-2 text-sm font-medium text-white/80">
-                  <FiCheckCircle className="text-orange-300" />
+                <span className="inline-flex items-center gap-2 text-lg font-semibold text-yellow-500">
+                  <FiCheckCircle className="text-orange-400" />
                   Welcome to Abrar's Dine
                 </span>
               </div>
